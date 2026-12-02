@@ -124,7 +124,7 @@
           </div>
         </div>
 
-        <div id="peek-box" class="hidden w-full mb-1.5 py-1 px-3 rounded-xl bg-amber-500/20 border border-amber-400 text-center text-sm font-black text-amber-200 tracking-widest"></div>
+        <div id="peek-box" class="w-full h-8 mb-1.5 px-3 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-sm font-black text-amber-200 tracking-widest transition-opacity duration-200 opacity-0 pointer-events-none select-none">&nbsp;</div>
 
         <!-- Spelling View -->
         <div id="view-spell" class="w-full flex flex-col items-center">
@@ -454,17 +454,36 @@
             <span class="text-slate-500 font-semibold">Separate words with commas (or new lines).</span>
             <span id="word-count" class="font-extrabold text-emerald-600">8 words ready</span>
           </div>
+          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+            <div class="text-left">
+              <div class="text-xs font-extrabold text-amber-900">&#128065;&#65039; Always show spelling word (Permanent Peek)</div>
+              <div class="text-[10px] font-semibold text-amber-700">Keeps the word visible while the pupil builds the spelling</div>
+            </div>
+            <input id="chk-perm-peek" type="checkbox" onchange="togglePermanentPeek(this.checked)" class="w-5 h-5 accent-amber-500 shrink-0 cursor-pointer" />
+          </label>
         </div>
 
         <!-- Trick Run Threshold Selector (1, 2, 3, 5, or 8 right answers) -->
         <div class="space-y-1.5">
-          <div class="text-[11px] font-extrabold text-pink-600 uppercase tracking-wider">Unlock 10s Trick Run After How Many Right Answers?</div>
+          <div class="text-[11px] font-extrabold text-pink-600 uppercase tracking-wider">Unlock Trick Run After How Many Right Answers?</div>
           <div class="flex justify-center items-center gap-2">
             <button type="button" onpointerdown="setGoal(1,this)" onmousedown="setGoal(1,this)" onclick="setGoal(1,this)" class="g-btn w-11 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700 border border-slate-300">1</button>
             <button type="button" onpointerdown="setGoal(2,this)" onmousedown="setGoal(2,this)" onclick="setGoal(2,this)" class="g-btn w-11 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700 border border-slate-300">2</button>
             <button type="button" onpointerdown="setGoal(3,this)" onmousedown="setGoal(3,this)" onclick="setGoal(3,this)" class="g-btn w-11 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-white border border-amber-500 shadow-sm">3</button>
             <button type="button" onpointerdown="setGoal(5,this)" onmousedown="setGoal(5,this)" onclick="setGoal(5,this)" class="g-btn w-11 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700 border border-slate-300">5</button>
             <button type="button" onpointerdown="setGoal(8,this)" onmousedown="setGoal(8,this)" onclick="setGoal(8,this)" class="g-btn w-11 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700 border border-slate-300">8</button>
+          </div>
+        </div>
+
+        <!-- Trick Run Duration Slider (5s to 60s) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 space-y-1">
+          <div class="flex justify-between items-center text-[11px] font-extrabold uppercase tracking-wider">
+            <span class="text-purple-700">&#9201; Trick Run Duration</span>
+            <span id="lbl-trick-sec" class="px-2 py-0.5 rounded-lg bg-purple-100 text-purple-800 font-black">10s</span>
+          </div>
+          <input id="rng-trick-sec" type="range" min="5" max="60" step="5" value="10" oninput="setTrickDuration(this.value)" class="w-full accent-purple-600 cursor-pointer" />
+          <div class="flex justify-between text-[10px] font-bold text-slate-400">
+            <span>5s</span><span>15s</span><span>30s</span><span>45s</span><span>60s</span>
           </div>
         </div>
 
@@ -502,7 +521,7 @@
     let words = ["BICYCLE", "CALENDAR", "GRAMMAR", "ISLAND", "PROMISE", "KNOWLEDGE", "STRENGTH", "THOUGHT"];
     let wIdx = 0, target = "", scrambled = [], placed = [];
     let subject = "english", mode = "spellings", lastMathMode = "tables", tables = [2, 5, 10], goal = 3, streak = 0, score = 0, bonus = 0;
-    let inTricks = false, tTimer = null, tLeft = 10;
+    let inTricks = false, tTimer = null, tLeft = 10, trickDuration = 10;
     let muted = false, actx = null, lastTap = 0;
 
     // Touchgrind 2 Mechanics: Dynamic Combos, Multipliers & Trick Feed
@@ -913,13 +932,46 @@
       speakText(target.toLowerCase());
     }
 
+    let permanentPeek = false;
+    let peekTimer = null;
+
+    function togglePermanentPeek(checked) {
+      permanentPeek = !!checked;
+      try { localStorage.setItem('skate_perm_peek', permanentPeek ? '1' : '0'); } catch (e) {}
+      updatePeekDisplay();
+    }
+
+    function updatePeekDisplay(temporary = false) {
+      const b = document.getElementById('peek-box');
+      if (!b) return;
+      if (peekTimer) { clearTimeout(peekTimer); peekTimer = null; }
+      if (mode !== 'spellings' || !target) {
+        b.classList.add('opacity-0');
+        b.innerHTML = '&nbsp;';
+        return;
+      }
+      if (permanentPeek) {
+        b.textContent = "PEEK: " + target;
+        b.classList.remove('opacity-0');
+      } else if (temporary) {
+        b.textContent = "PEEK: " + target;
+        b.classList.remove('opacity-0');
+        peekTimer = setTimeout(() => {
+          if (!permanentPeek) {
+            b.classList.add('opacity-0');
+            b.innerHTML = '&nbsp;';
+          }
+        }, 2600);
+      } else {
+        b.classList.add('opacity-0');
+        b.innerHTML = '&nbsp;';
+      }
+    }
+
     function peekWord() {
       if (!tapOk()) return;
       playSound('tap');
-      const b = document.getElementById('peek-box');
-      b.textContent = "PEEK: " + target;
-      b.classList.remove('hidden');
-      setTimeout(() => b.classList.add('hidden'), 2600);
+      updatePeekDisplay(true);
     }
 
     function backspaceSpell(fromKey = false) {
@@ -945,12 +997,12 @@
       unlockPads(false);
       document.getElementById('q-dock').classList.remove('hidden');
       document.getElementById('trick-dock').classList.add('hidden');
-      document.getElementById('peek-box').classList.add('hidden');
       document.getElementById('hud-streak').textContent = `${streak} / ${goal}`;
 
       const isSpell = mode === 'spellings';
       document.getElementById('spell-tools').classList.toggle('hidden', !isSpell);
       document.getElementById('spell-actions').classList.toggle('hidden', !isSpell);
+      document.getElementById('peek-box').classList.toggle('hidden', !isSpell);
 
       if (isSpell) {
         document.getElementById('q-label').textContent = 'Spell the word';
@@ -963,6 +1015,7 @@
         if (target.length > 1 && scrambled.map(x => x.c).join('') === target) {
           scrambled.reverse();
         }
+        updatePeekDisplay(false);
         drawSpell();
         setTimeout(() => speakWord(true), 250);
       } else {
@@ -1128,15 +1181,24 @@
       }
     }
 
+    function setTrickDuration(val) {
+      trickDuration = Math.max(5, Math.min(60, parseInt(val, 10) || 10));
+      const lbl = document.getElementById('lbl-trick-sec');
+      if (lbl) lbl.textContent = `${trickDuration}s`;
+      const rng = document.getElementById('rng-trick-sec');
+      if (rng) rng.value = trickDuration;
+      try { localStorage.setItem('skate_trick_secs', String(trickDuration)); } catch (e) {}
+    }
+
     function startTricks() {
       inTricks = true;
-      tLeft = 10;
+      tLeft = trickDuration;
       bonus = 0;
       unlockPads(true);
       document.getElementById('q-dock').classList.add('hidden');
       document.getElementById('wheel-overlay').classList.add('hidden');
       document.getElementById('trick-dock').classList.remove('hidden');
-      document.getElementById('t-sec').textContent = '10';
+      document.getElementById('t-sec').textContent = String(trickDuration);
       document.getElementById('t-pts').textContent = '0';
       clearInterval(tTimer);
       tTimer = setInterval(() => {
@@ -2590,6 +2652,16 @@
           words = parsed;
           document.getElementById('inp-words').value = parsed.join(', ');
         }
+      }
+      const savedPermPeek = localStorage.getItem('skate_perm_peek');
+      if (savedPermPeek === '1') {
+        permanentPeek = true;
+        const chk = document.getElementById('chk-perm-peek');
+        if (chk) chk.checked = true;
+      }
+      const savedTrickSecs = localStorage.getItem('skate_trick_secs');
+      if (savedTrickSecs) {
+        setTrickDuration(savedTrickSecs);
       }
     } catch (e) {}
     updateWordCount();
