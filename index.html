@@ -286,24 +286,24 @@
         <!-- Spellings Custom List + UK Year 3/4 & Year 5/6 Preset Buttons -->
         <div id="sec-words" class="text-left space-y-2">
           <div class="flex flex-wrap justify-between items-center gap-1">
-            <span class="text-xs font-black text-cyan-400 uppercase tracking-wider">Spelling Words (One per line)</span>
+            <span class="text-xs font-black text-cyan-400 uppercase tracking-wider">Spelling Words (Comma-separated)</span>
             <div class="flex gap-1.5">
               <button type="button" onpointerdown="loadPreset('y34')" onmousedown="loadPreset('y34')" onclick="loadPreset('y34')" class="px-2.5 py-1 rounded-lg bg-cyan-900 border border-cyan-400/60 text-[11px] font-extrabold text-cyan-200 hover:bg-cyan-800">
-                UK Y3/4 Sample
+                UK Y3/4
               </button>
               <button type="button" onpointerdown="loadPreset('y56')" onmousedown="loadPreset('y56')" onclick="loadPreset('y56')" class="px-2.5 py-1 rounded-lg bg-purple-900 border border-purple-400/60 text-[11px] font-extrabold text-purple-200 hover:bg-purple-800">
-                UK Y5/6 Sample
+                UK Y5/6
+              </button>
+              <button type="button" onpointerdown="clearWords()" onmousedown="clearWords()" onclick="clearWords()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-[11px] font-extrabold text-slate-300 hover:bg-slate-700 hover:text-white">
+                Clear
               </button>
             </div>
           </div>
-          <textarea id="inp-words" rows="4" class="w-full bg-slate-900 border-2 border-slate-700 focus:border-cyan-400 outline-none rounded-xl p-2.5 text-xs font-bold text-cyan-200 uppercase tracking-wider leading-relaxed">BICYCLE
-CALENDAR
-GRAMMAR
-ISLAND
-PROMISE
-KNOWLEDGE
-STRENGTH
-THOUGHT</textarea>
+          <textarea id="inp-words" rows="3" oninput="updateWordCount()" placeholder="Type your own spelling words separated by commas, e.g. bicycle, calendar, grammar, island" class="w-full bg-slate-900 border-2 border-slate-700 focus:border-cyan-400 outline-none rounded-xl p-2.5 text-xs font-bold text-cyan-200 uppercase tracking-wider leading-relaxed">BICYCLE, CALENDAR, GRAMMAR, ISLAND, PROMISE, KNOWLEDGE, STRENGTH, THOUGHT</textarea>
+          <div class="flex justify-between items-center text-[11px] px-0.5">
+            <span class="text-slate-400 font-semibold">Separate words with commas (or new lines).</span>
+            <span id="word-count" class="font-extrabold text-emerald-400">8 words ready</span>
+          </div>
         </div>
 
         <!-- Trick Run Threshold Selector (1, 2, 3, 5, or 8 right answers) -->
@@ -512,12 +512,43 @@ THOUGHT</textarea>
       document.getElementById('btn-mute').innerHTML = muted ? '&#128263;' : '&#128266;';
     }
 
+    function parseWordList(text) {
+      return text
+        .split(/[\n,;]+/)
+        .map(s => s.trim().toUpperCase().replace(/[^A-Z]/g, ''))
+        .filter(Boolean);
+    }
+
+    function updateWordCount() {
+      const inp = document.getElementById('inp-words');
+      const el = document.getElementById('word-count');
+      if (!inp || !el) return;
+      const list = parseWordList(inp.value);
+      if (list.length === 0) {
+        el.textContent = '0 words (type words above)';
+        el.className = 'font-extrabold text-amber-400';
+      } else {
+        el.textContent = `${list.length} ${list.length === 1 ? 'word' : 'words'} ready`;
+        el.className = 'font-extrabold text-emerald-400';
+      }
+    }
+
+    function clearWords() {
+      if (!tapOk()) return;
+      playSound('tap');
+      const inp = document.getElementById('inp-words');
+      inp.value = '';
+      inp.focus();
+      updateWordCount();
+    }
+
     function loadPreset(which) {
       if (!tapOk()) return;
       playSound('tap');
       const list = which === 'y34' ? PRESET_Y34 : PRESET_Y56;
       const picked = [...list].sort(() => Math.random() - 0.5).slice(0, 12);
-      document.getElementById('inp-words').value = picked.join('\n');
+      document.getElementById('inp-words').value = picked.join(', ');
+      updateWordCount();
     }
 
     function setSubject(sub) {
@@ -592,11 +623,11 @@ THOUGHT</textarea>
     function startGame() {
       if (!tapOk()) return;
       playSound('correct');
-      const raw = document.getElementById('inp-words').value
-        .split('\n')
-        .map(s => s.trim().toUpperCase().replace(/[^A-Z]/g, ''))
-        .filter(Boolean);
-      if (raw.length) words = raw;
+      const raw = parseWordList(document.getElementById('inp-words').value);
+      if (raw.length) {
+        words = raw;
+        try { localStorage.setItem('skate_custom_words', raw.join(', ')); } catch (e) {}
+      }
       document.getElementById('modal-set').classList.add('hidden');
       score = 0;
       streak = 0;
@@ -1608,6 +1639,18 @@ THOUGHT</textarea>
 
       ctx.restore();
     }
+
+    try {
+      const savedWords = localStorage.getItem('skate_custom_words');
+      if (savedWords) {
+        const parsed = parseWordList(savedWords);
+        if (parsed.length) {
+          words = parsed;
+          document.getElementById('inp-words').value = parsed.join(', ');
+        }
+      }
+    } catch (e) {}
+    updateWordCount();
 
     initPinGate();
     loop();
