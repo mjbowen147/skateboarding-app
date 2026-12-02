@@ -636,17 +636,76 @@
       loadQ();
     }
 
-    // Web Speech API (en-GB) word readout
+    // Web Speech API (Natural Female en-GB) word readout
+    let preferredVoice = null;
+
+    function pickBestFemaleVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return null;
+
+      // Priority list of the most natural female voices across Edge, Chrome, Safari, iOS & Windows
+      const preferredPatterns = [
+        // 1. Edge / Windows Neural Online UK Female voices (most natural)
+        v => /en[-_]gb/i.test(v.lang) && /sonia/i.test(v.name) && /natural|online/i.test(v.name),
+        v => /en[-_]gb/i.test(v.lang) && /libby/i.test(v.name) && /natural|online/i.test(v.name),
+        v => /en[-_]gb/i.test(v.lang) && /maisie|abbie|bella|hollie|olivia/i.test(v.name) && /natural|online/i.test(v.name),
+        // 2. Chrome Google UK English Female
+        v => /google uk english female/i.test(v.name),
+        // 3. Apple macOS / iOS high-quality UK Female voices
+        v => /en[-_]gb/i.test(v.lang) && /serena|kate|martha|stephanie/i.test(v.name) && /enhanced|premium/i.test(v.name),
+        v => /en[-_]gb/i.test(v.lang) && /serena|kate|martha|stephanie/i.test(v.name),
+        // 4. Any Natural/Neural/Online English Female voice (e.g. Ava, Aria, Jenny, Natasha)
+        v => /^en/i.test(v.lang) && /natural|neural|online/i.test(v.name) && /sonia|libby|ava|aria|jenny|natasha|clara|emma|michelle|female/i.test(v.name),
+        // 5. Chrome Google US English (female)
+        v => /^google us english$/i.test(v.name),
+        // 6. Standard Windows/System UK Female voices
+        v => /en[-_]gb/i.test(v.lang) && /hazel|susan|female|woman/i.test(v.name),
+        // 7. Any non-male en-GB voice
+        v => /en[-_]gb/i.test(v.lang) && !/male|george|daniel|ryan|thomas|arthur|oliver|alfie|ethan|noah/i.test(v.name),
+        // 8. Any English female voice fallback
+        v => /^en/i.test(v.lang) && /samantha|victoria|karen|moira|tessa|zira|female/i.test(v.name)
+      ];
+
+      for (const match of preferredPatterns) {
+        const found = voices.find(match);
+        if (found) {
+          preferredVoice = found;
+          return found;
+        }
+      }
+      return null;
+    }
+
+    if ('speechSynthesis' in window) {
+      pickBestFemaleVoice();
+      window.speechSynthesis.onvoiceschanged = pickBestFemaleVoice;
+    }
+
     function speakWord(force = false) {
       if (!force && !tapOk()) return;
       if (muted || mode !== 'spellings' || !target) return;
       try {
         if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(target.toLowerCase());
-          u.lang = 'en-GB';
-          u.rate = 0.9;
-          window.speechSynthesis.speak(u);
+          const speakNow = () => {
+            const voice = preferredVoice || pickBestFemaleVoice();
+            const u = new SpeechSynthesisUtterance(target.toLowerCase());
+            if (voice) {
+              u.voice = voice;
+              u.lang = voice.lang;
+            } else {
+              u.lang = 'en-GB';
+            }
+            u.rate = 0.92;
+            u.pitch = 1.0;
+            window.speechSynthesis.speak(u);
+          };
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+            setTimeout(speakNow, 40);
+          } else {
+            speakNow();
+          }
         }
       } catch (e) {}
     }
