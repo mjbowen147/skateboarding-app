@@ -27,6 +27,7 @@
       height: 100%;
       z-index: 1;
       display: block;
+      touch-action: none;
     }
     button { cursor: pointer; touch-action: manipulation; }
     button:active { transform: scale(0.95); }
@@ -204,7 +205,7 @@
           <span class="text-xs">&#128761;</span><span>SLIDE</span>
         </button>
       </div>
-      <span class="text-[10px] font-extrabold tracking-widest text-amber-300 uppercase mt-1">TOUCHGRIND TRICK PADS</span>
+      <span class="text-[10px] font-extrabold tracking-widest text-amber-300 uppercase mt-1">PADS OR SWIPE / 2-FINGER FLICK</span>
     </div>
 
     <!-- ====================================================================== -->
@@ -1334,6 +1335,141 @@
       window.addEventListener('pointercancel', onEnd);
     })();
 
+    // Touchgrind-Style Swipes & Two-Finger Deck Gesture Controls on #game-canvas
+    const activeDeckPointers = new Map();
+    const swipeTrails = []; // [{ points: [{x,y}], color, life }]
+
+    (function initDeckGestures() {
+      const canvasEl = document.getElementById('game-canvas');
+      if (!canvasEl) return;
+
+      const getBoardLocalZone = (clientX, clientY) => {
+        const w = canvasEl.width || window.innerWidth;
+        const h = canvasEl.height || window.innerHeight;
+        const boardScreenX = w / 2 + (posX - camX);
+        const boardScreenY = h / 2 + (posY - camY) - by;
+        const dx = clientX - boardScreenX;
+        const dy = clientY - boardScreenY;
+        // Rotate into board local coordinates (nose = -Y, tail = +Y)
+        const cosA = Math.cos(-skaterAngle);
+        const sinA = Math.sin(-skaterAngle);
+        const localX = dx * cosA - dy * sinA;
+        const localY = dx * sinA + dy * cosA;
+        const onDeck = Math.abs(localX) < 95 && Math.abs(localY) < 145;
+        return { onDeck, isTail: localY > 12, isNose: localY < -12, localX, localY };
+      };
+
+      const fireGestureTrick = (dx, dy, zone, twoFinger) => {
+        const dist = Math.hypot(dx, dy);
+        if (!inTricks) {
+          // Even while cruising, an upward flick or two-finger pop gives a fun Ollie hop!
+          if ((dy < -28 || twoFinger) && by <= 0) {
+            vy = 13;
+            playSound('tap');
+            spawnSparks(posX, posY, 8, '#38bdf8');
+          }
+          return;
+        }
+
+        // Two-finger deck pop (tap/release with 2 fingers) -> Ollie
+        if (twoFinger && dist < 30) {
+          trick('OLLIE', 120, 15, 0, 0, 0);
+          return;
+        }
+        if (dist < 32) return;
+
+        // Angle in degrees (-180..180): -90 is UP, +90 is DOWN, 0 is RIGHT, +-180 is LEFT
+        const deg = Math.atan2(dy, dx) * (180 / Math.PI);
+
+        // Swiping the back/tail of the board sideways -> Pop Shuvit / 360 Shuvit
+        if (zone.isTail && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          if (twoFinger || dist > 95) {
+            trick('360 SHUVIT', 320, 14, 0, 22, 0);
+          } else {
+            trick('POP SHUVIT', 220, 13, 0, 16, 0);
+          }
+          return;
+        }
+
+        // Diagonal upward flick -> 360 Flip (Tre Flip)
+        if (deg > -155 && deg < -115) {
+          trick('360 FLIP', 420, 16, 20, 22, 0);
+        } else if (deg > -65 && deg < -25) {
+          trick(twoFinger ? '360 FLIP' : 'POP SHUVIT', twoFinger ? 420 : 220, 15, twoFinger ? 20 : 0, 20, 0);
+        } else if (deg >= -115 && deg <= -65) {
+          // Straight Up -> Ollie
+          trick('OLLIE', 100, 14, 0, 0, 0);
+        } else if (Math.abs(deg) >= 155) {
+          // Swipe Left -> Kickflip
+          trick('KICKFLIP', 250, 15, 19, 0, 0);
+        } else if (Math.abs(deg) <= 25) {
+          // Swipe Right -> Heelflip
+          trick('HEELFLIP', 250, 15, -19, 0, 0);
+        } else if (deg >= 60 && deg <= 120) {
+          // Swipe Down -> 50-50 Grind
+          trick('50-50 GRIND', 300, 11, 0, 0, 0.35);
+        } else {
+          // Diagonal Down -> Boardslide
+          trick('BOARDSLIDE', 380, 12, 0, 14, 0.4);
+        }
+      };
+
+      canvasEl.addEventListener('pointerdown', e => {
+        if (e.pointerId === joyPointerId) return;
+        const zone = getBoardLocalZone(e.clientX, e.clientY);
+        const trail = { points: [{ x: e.clientX, y: e.clientY }], color: zone.isTail ? '#facc15' : '#38bdf8', life: 1.0 };
+        swipeTrails.push(trail);
+        activeDeckPointers.set(e.pointerId, {
+          id: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          x: e.clientX,
+          y: e.clientY,
+          zone,
+          trail,
+          hadTwoFingers: activeDeckPointers.size >= 1,
+          fired: false
+        });
+        // Mark existing pointer as part of a two-finger touch too
+        if (activeDeckPointers.size >= 2) {
+          activeDeckPointers.forEach(p => { p.hadTwoFingers = true; });
+        }
+      });
+
+      window.addEventListener('pointermove', e => {
+        const p = activeDeckPointers.get(e.pointerId);
+        if (!p) return;
+        p.x = e.clientX;
+        p.y = e.clientY;
+        p.trail.points.push({ x: e.clientX, y: e.clientY });
+        if (p.trail.points.length > 18) p.trail.points.shift();
+        p.trail.life = 1.0;
+
+        // Allow instant mid-swipe trick firing on crisp fast flicks (> 58px)
+        const dx = p.x - p.startX;
+        const dy = p.y - p.startY;
+        if (!p.fired && Math.hypot(dx, dy) >= 58) {
+          p.fired = true;
+          fireGestureTrick(dx, dy, p.zone, p.hadTwoFingers || activeDeckPointers.size >= 2);
+        }
+      });
+
+      const onDeckEnd = e => {
+        const p = activeDeckPointers.get(e.pointerId);
+        if (!p) return;
+        const wasTwoFinger = p.hadTwoFingers || activeDeckPointers.size >= 2;
+        activeDeckPointers.delete(e.pointerId);
+        if (!p.fired) {
+          const dx = p.x - p.startX;
+          const dy = p.y - p.startY;
+          fireGestureTrick(dx, dy, p.zone, wasTwoFinger);
+        }
+      };
+
+      window.addEventListener('pointerup', onDeckEnd);
+      window.addEventListener('pointercancel', onDeckEnd);
+    })();
+
     // Keyboard support for steering, pushing, braking, tricks and spelling Backspace
     window.addEventListener('keydown', e => {
       const tag = document.activeElement ? document.activeElement.tagName : '';
@@ -2059,6 +2195,49 @@
       }
 
       ctx.restore();
+
+      // 6. Screen-Space Glowing Swipe Trails & Two-Finger Deck Touch Rings
+      for (let i = swipeTrails.length - 1; i >= 0; i--) {
+        const tr = swipeTrails[i];
+        tr.life -= 0.055;
+        if (tr.life <= 0) {
+          swipeTrails.splice(i, 1);
+          continue;
+        }
+        if (tr.points.length > 1) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(tr.points[0].x, tr.points[0].y);
+          for (let j = 1; j < tr.points.length; j++) {
+            ctx.lineTo(tr.points[j].x, tr.points[j].y);
+          }
+          ctx.strokeStyle = tr.color;
+          ctx.globalAlpha = tr.life * 0.75;
+          ctx.lineWidth = 6 * tr.life;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      if (activeDeckPointers.size > 0) {
+        activeDeckPointers.forEach(p => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
+          ctx.strokeStyle = p.zone.isTail ? '#facc15' : '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = 0.85;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.globalAlpha = 0.9;
+          ctx.fill();
+          ctx.restore();
+        });
+      }
     }
 
     // ============================================================================
