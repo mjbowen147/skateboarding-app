@@ -114,9 +114,14 @@
             </button>
           </div>
           <span id="q-label" class="text-xs font-extrabold text-cyan-300 uppercase tracking-wider">Spell the word</span>
-          <button id="btn-reset-spell" type="button" onpointerdown="resetSpell()" onmousedown="resetSpell()" onclick="resetSpell()" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 hover:text-white">
-            &#8634; Reset
-          </button>
+          <div id="spell-actions" class="flex items-center gap-1.5">
+            <button id="btn-back-spell" type="button" onpointerdown="backspaceSpell()" onmousedown="backspaceSpell()" onclick="backspaceSpell()" class="px-2.5 py-1 rounded-lg bg-rose-900/90 hover:bg-rose-800 border border-rose-400/70 text-xs font-extrabold text-rose-100 flex items-center gap-1 shadow transition-opacity opacity-40" title="Delete last letter">
+              &#9003; Back
+            </button>
+            <button id="btn-reset-spell" type="button" onpointerdown="resetSpell()" onmousedown="resetSpell()" onclick="resetSpell()" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 hover:text-white">
+              &#8634; Reset
+            </button>
+          </div>
         </div>
 
         <div id="peek-box" class="hidden w-full mb-1.5 py-1 px-3 rounded-xl bg-amber-500/20 border border-amber-400 text-center text-sm font-black text-amber-200 tracking-widest"></div>
@@ -917,6 +922,16 @@
       setTimeout(() => b.classList.add('hidden'), 2600);
     }
 
+    function backspaceSpell(fromKey = false) {
+      if (!fromKey && !tapOk()) return;
+      if (mode !== 'spellings' || inTricks || !placed.length) return;
+      if (placed.length >= target.length) return;
+      playSound('tap');
+      const last = placed.pop();
+      if (last) last.p = false;
+      drawSpell();
+    }
+
     function resetSpell() {
       if (!tapOk()) return;
       playSound('tap');
@@ -935,7 +950,7 @@
 
       const isSpell = mode === 'spellings';
       document.getElementById('spell-tools').classList.toggle('hidden', !isSpell);
-      document.getElementById('btn-reset-spell').classList.toggle('hidden', !isSpell);
+      document.getElementById('spell-actions').classList.toggle('hidden', !isSpell);
 
       if (isSpell) {
         document.getElementById('q-label').textContent = 'Spell the word';
@@ -968,6 +983,11 @@
     function drawSpell() {
       const sEl = document.getElementById('slots');
       const cEl = document.getElementById('chips');
+      const backBtn = document.getElementById('btn-back-spell');
+      if (backBtn) {
+        const canBack = placed.length > 0 && placed.length < target.length;
+        backBtn.classList.toggle('opacity-40', !canBack);
+      }
       sEl.innerHTML = '';
       cEl.innerHTML = '';
 
@@ -1198,8 +1218,18 @@
     cvs.addEventListener('pointerup', () => { stDir = 0; });
     cvs.addEventListener('pointerleave', () => { stDir = 0; });
 
-    // Keyboard support for steering, pushing, braking and tricks
+    // Keyboard support for steering, pushing, braking, tricks and spelling Backspace
     window.addEventListener('keydown', e => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (e.key === 'Backspace' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        const setOpen = !document.getElementById('modal-set').classList.contains('hidden');
+        const pinOpen = !document.getElementById('modal-pin').classList.contains('hidden');
+        if (!setOpen && !pinOpen && mode === 'spellings' && !inTricks) {
+          e.preventDefault();
+          backspaceSpell(true);
+          return;
+        }
+      }
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') stDir = -1;
       else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') stDir = 1;
       else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') isPushing = true;
