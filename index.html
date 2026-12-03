@@ -2319,8 +2319,146 @@
       CRUELLY:      { s: "The wicked witch in the fairytale treated the villagers cruelly.", icon: "🧙", bg1: "#7c3aed", bg2: "#a78bfa" },
       GENERALLY:    { s: "We generally have assembly in the main hall on Monday mornings.", icon: "🏫", bg1: "#0284c7", bg2: "#38bdf8" },
       USUALLY:      { s: "I usually brush my teeth right after eating my breakfast.", icon: "🪥", bg1: "#2563eb", bg2: "#93c5fd" },
-      FINALLY:      { s: "After climbing the steep hill, we finally reached the sunny summit!", icon: "🏔️", bg1: "#dc2626", bg2: "#fb923c" }
+      FINALLY:      { s: "After climbing the steep hill, we finally reached the sunny summit!", icon: "🏔️", bg1: "#dc2626", bg2: "#fb923c" },
+      // Common UK KS2 spelling families (ch=/sh/, -que/-gue, sc, -tion/-sion, -ture)
+      BROCHURE:     { s: "We read a colourful holiday brochure to choose which beach to visit.", icon: "📘", bg1: "#0284c7", bg2: "#38bdf8" },
+      PARACHUTE:    { s: "The skydiver floated safely down to the field under a bright parachute.", icon: "🪂", bg1: "#0ea5e9", bg2: "#67e8f9" },
+      MACHINE:      { s: "The clever washing machine spun the muddy football kit clean.", icon: "⚙️", bg1: "#475569", bg2: "#94a3b8" },
+      CHEF:         { s: "The friendly chef cooked a delicious pot of vegetable soup.", icon: "👨‍🍳", bg1: "#ea580c", bg2: "#fb923c" },
+      CHALET:       { s: "We stayed in a cosy wooden chalet high up in the snowy mountains.", icon: "🏔️", bg1: "#2563eb", bg2: "#60a5fa" },
+      CHAUFFEUR:    { s: "The polite chauffeur opened the car door and smiled warmly.", icon: "🚗", bg1: "#334155", bg2: "#64748b" },
+      MOUSTACHE:    { s: "The circus ringmaster had a funny curly moustache.", icon: "👨", bg1: "#9333ea", bg2: "#c084fc" },
+      ANTIQUE:      { s: "Gran keeps an antique pocket watch safely inside a wooden box.", icon: "🏺", bg1: "#b45309", bg2: "#f59e0b" },
+      LEAGUE:       { s: "Our local junior football team won the weekend league trophy!", icon: "🏆", bg1: "#eab308", bg2: "#fde047" },
+      TONGUE:       { s: "A chameleon uses its super-long tongue to catch tiny insects.", icon: "🦎", bg1: "#16a34a", bg2: "#4ade80" },
+      SCIENCE:      { s: "In science today, we tested which materials float and which sink.", icon: "🔬", bg1: "#4f46e5", bg2: "#38bdf8" },
+      SCISSORS:     { s: "Please use the safety scissors carefully to cut out the paper star.", icon: "✂️", bg1: "#dc2626", bg2: "#fb7185" },
+      CRESCENT:     { s: "A glowing silver crescent moon shone in the clear night sky.", icon: "🌙", bg1: "#312e81", bg2: "#6366f1" },
+      TREASURE:     { s: "The explorers found a wooden chest full of sparkling gold treasure.", icon: "💎", bg1: "#d97706", bg2: "#fde047" },
+      ADVENTURE:    { s: "Pack your map and compass because we are going on an adventure!", icon: "🗺️", bg1: "#0d9488", bg2: "#2dd4bf" },
+      CREATURE:     { s: "A tiny green creature peeked out from behind the mossy log.", icon: "🦎", bg1: "#15803d", bg2: "#4ade80" },
+      MAGICIAN:     { s: "The clever magician made a shiny coin disappear into thin air!", icon: "🎩", bg1: "#7c3aed", bg2: "#e879f9" },
+      MUSICIAN:     { s: "The talented musician played a cheerful tune on her guitar.", icon: "🎸", bg1: "#db2777", bg2: "#f472b6" },
+      TELEVISION:   { s: "We watched an exciting wildlife documentary on television.", icon: "📺", bg1: "#0284c7", bg2: "#60a5fa" },
+      TEMPERATURE:  { s: "The weather forecast said the temperature will be warm and sunny.", icon: "🌡️", bg1: "#f97316", bg2: "#fbbf24" }
     };
+
+    // Broad child-friendly icon dictionary for custom user spellings (exact, root/stem, & compound matching)
+    const CUSTOM_WORD_VISUALS = {
+      // Animals
+      DOG: "🐶", PUPPY: "🐶", HOUND: "🐕", CAT: "🐱", KITTEN: "🐱", LION: "🦁", TIGER: "🐯",
+      ELEPHANT: "🐘", GIRAFFE: "🦒", MONKEY: "🐒", GORILLA: "🦍", PENGUIN: "🐧", DOLPHIN: "🐬",
+      WHALE: "🐳", SHARK: "🦈", OCTOPUS: "🐙", TURTLE: "🐢", TORTOISE: "🐢", FROG: "🐸", TOAD: "🐸",
+      BUTTERFLY: "🦋", BEE: "🐝", BUMBLEBEE: "🐝", SPIDER: "🕷️", ANT: "🐜", LADYBIRD: "🐞", SNAIL: "🐌",
+      BIRD: "🐦", OWL: "🦉", EAGLE: "🦅", PARROT: "🦜", DUCK: "🦆", SWAN: "🦢", CHICKEN: "🐔", FLAMINGO: "🦩",
+      HORSE: "🐴", PONY: "🐴", COW: "🐄", PIG: "🐷", SHEEP: "🐑", LAMB: "🐑", GOAT: "🐐",
+      RABBIT: "🐰", BUNNY: "🐰", BEAR: "🐻", PANDA: "🐼", KOALA: "🐨", FOX: "🦊", WOLF: "🐺",
+      SNAKE: "🐍", CROCODILE: "🐊", LIZARD: "🦎", DINOSAUR: "🦕", DRAGON: "🐉", UNICORN: "🦄",
+      FISH: "🐠", GOLDFISH: "🐠", CRAB: "🦀", HEDGEHOG: "🦔", SQUIRREL: "🐿️", KANGAROO: "🦘", ZEBRA: "🦓", MOUSE: "🐭",
+      // Food & Drink
+      APPLE: "🍎", BANANA: "🍌", ORANGE: "🍊", STRAWBERRY: "🍓", CHERRY: "🍒", GRAPE: "🍇", PEACH: "🍑",
+      PEAR: "🍐", LEMON: "🍋", WATERMELON: "🍉", PINEAPPLE: "🍍", CARROT: "🥕", BROCCOLI: "🥦",
+      POTATO: "🥔", TOMATO: "🍅", CORN: "🌽", BREAD: "🍞", TOAST: "🍞", DOUGH: "🥖", CHEESE: "🧀",
+      PIZZA: "🍕", BURGER: "🍔", CAKE: "🎂", CUPCAKE: "🧁", CHOCOLATE: "🍫", COOKIE: "🍪", BISCUIT: "🍪",
+      ICECREAM: "🍦", MILK: "🥛", WATER: "💧", JUICE: "🧃", SOUP: "🥣", EGG: "🥚", SANDWICH: "🥪",
+      HONEY: "🍯", POPCORN: "🍿", DONUT: "🍩", DOUGHNUT: "🍩", PIE: "🥧", PANCAKE: "🥞",
+      // Nature, Weather & Space
+      SUN: "☀️", SUNNY: "☀️", SUNSHINE: "☀️", MOON: "🌙", STAR: "⭐", CLOUD: "☁️", CLOUDY: "☁️",
+      RAIN: "🌧️", RAINY: "🌧️", RAINDROP: "🌧️", SNOW: "❄️", SNOWY: "❄️", SNOWMAN: "☃️", ICE: "🧊",
+      STORM: "⛈️", THUNDER: "⛈️", WIND: "💨", WINDY: "💨", RAINBOW: "🌈", FIRE: "🔥", FLAME: "🔥",
+      VOLCANO: "🌋", MOUNTAIN: "🏔️", HILL: "⛰️", OCEAN: "🌊", SEA: "🌊", WAVE: "🌊", RIVER: "🏞️",
+      FOREST: "🌲", TREE: "🌳", WOOD: "🪵", FLOWER: "🌸", ROSE: "🌹", SUNFLOWER: "🌻", DAFFODIL: "🌼",
+      LEAF: "🍂", LEAVES: "🍂", GRASS: "🌿", PLANT: "🪴", CACTUS: "🌵", MUSHROOM: "🍄",
+      PLANET: "🪐", EARTH: "🌍", WORLD: "🌍", ROCKET: "🚀", SPACESHIP: "🚀", SPACE: "🌌", ASTRONAUT: "👨‍🚀", COMET: "☄️",
+      // Transport & Places
+      CAR: "🚗", TAXI: "🚕", BUS: "🚌", TRAIN: "🚂", STATION: "🚉", PLANE: "✈️", AEROPLANE: "✈️", AIRPLANE: "✈️",
+      HELICOPTER: "🚁", BOAT: "⛵", SHIP: "🚢", YACHT: "⛵", SUBMARINE: "🚤", BIKE: "🚲", SKATEBOARD: "🛹",
+      SCOOTER: "🛴", TRACTOR: "🚜", AMBULANCE: "🚑", FIREFIGHTER: "🚒", POLICE: "🚓",
+      CASTLE: "🏰", PALACE: "🏰", HOUSE: "🏡", HOME: "🏡", SCHOOL: "🏫", CLASSROOM: "🏫",
+      HOSPITAL: "🏥", BEACH: "🏖️", PARK: "🌳", GARDEN: "🌻", BRIDGE: "🌉", TENT: "⛺", CAMP: "⛺",
+      STADIUM: "🏟️", CITY: "🏙️", VILLAGE: "🏘️", FARM: "🚜", SHOP: "🛍️", MUSEUM: "🏛️",
+      // School, Music, Sports & Objects
+      BOOK: "📘", STORY: "📖", READ: "📖", BROCHURE: "📘", LEAFLET: "📄", CATALOGUE: "📖",
+      PENCIL: "✏️", PEN: "🖊️", WRITE: "✍️", PAINT: "🎨", ART: "🎨", DRAW: "🖍️", CRAYON: "🖍️",
+      MUSIC: "🎵", SONG: "🎵", SING: "🎤", GUITAR: "🎸", PIANO: "🎹", DRUM: "🥁", VIOLIN: "🎻", TRUMPET: "🎺",
+      FOOTBALL: "⚽", SOCCER: "⚽", BASKETBALL: "🏀", NETBALL: "🏐", TENNIS: "🎾", CRICKET: "🏏",
+      RUGBY: "🏉", SWIM: "🏊", RUN: "🏃", JUMP: "🤸", DANCE: "💃", SKATE: "🛹", CYCLE: "🚲",
+      CLOCK: "⏰", WATCH: "⌚", TIME: "⏰", KEY: "🔑", LOCK: "🔒", CROWN: "👑", KING: "🤴", QUEEN: "👸",
+      PIRATE: "🏴‍☠️", ROBOT: "🤖", WIZARD: "🧙", WITCH: "🧙", MAGIC: "✨", SUPERHERO: "🦸", HERO: "🦸",
+      KNIGHT: "🛡️", SHIELD: "🛡️", SWORD: "⚔️", CAMERA: "📷", PHOTO: "📷", PICTURE: "🖼️",
+      PHONE: "📱", TELEPHONE: "☎️", COMPUTER: "💻", LAPTOP: "💻", UMBRELLA: "☂️", BALLOON: "🎈",
+      PRESENT: "🎁", GIFT: "🎁", BIRTHDAY: "🎂", PARTY: "🎉", TROPHY: "🏆", MEDAL: "🏅",
+      DIAMOND: "💎", JEWEL: "💎", GOLD: "🪙", COIN: "🪙", MONEY: "💰", MAP: "🗺️", COMPASS: "🧭",
+      TORCH: "🔦", FLASHLIGHT: "🔦", MAGNET: "🧲", TELESCOPE: "🔭", MICROSCOPE: "🔬",
+      GLASSES: "👓", HAT: "🎩", SHOE: "👟", BOOT: "🥾", COAT: "🧥", JACKET: "🧥", BAG: "🎒", BACKPACK: "🎒",
+      BED: "🛏️", BEDROOM: "🛏️", SLEEP: "😴", CHAIR: "🪑", DOOR: "🚪", WINDOW: "🪟", MIRROR: "🪞",
+      TOOTH: "🦷", TOOTHBRUSH: "🪥", SOAP: "🧼", BATH: "🛁", LETTER: "✉️", ENVELOPE: "✉️",
+      // Emotions & Descriptive
+      HAPPY: "😊", JOY: "😄", CHEERFUL: "😊", SMILE: "😊", LAUGH: "😂", FUNNY: "😂",
+      SAD: "😢", CRY: "😢", ANGRY: "😠", SCARED: "😨", AFRAID: "😨", LOVE: "❤️", HEART: "❤️", KIND: "💛",
+      SLEEPY: "😴", TIRED: "😴", COLD: "🥶", FREEZING: "🥶", HOT: "🥵", WARM: "☀️",
+      FAST: "⚡", QUICK: "⚡", SPEEDY: "⚡", SLOW: "🐌", STRONG: "💪", QUIET: "🤫", SILENT: "🤫",
+      LOUD: "📢", BRIGHT: "✨", SHINY: "✨", SPARKLE: "✨", DARK: "🌃", NIGHT: "🌃",
+      FRIEND: "🤝", TEAM: "🤝", FAMILY: "👨‍👩‍👧‍👦", DOCTOR: "🩺", NURSE: "🩺", TEACHER: "👩‍🏫", BAKER: "👨‍🍳", FARMER: "👩‍🌾"
+    };
+
+    const BADGE_PALETTES = [
+      { bg1: "#0ea5e9", bg2: "#38bdf8" },
+      { bg1: "#8b5cf6", bg2: "#c084fc" },
+      { bg1: "#f59e0b", bg2: "#fbbf24" },
+      { bg1: "#ec4899", bg2: "#f472b6" },
+      { bg1: "#10b981", bg2: "#34d399" },
+      { bg1: "#ef4444", bg2: "#fb923c" },
+      { bg1: "#2563eb", bg2: "#60a5fa" },
+      { bg1: "#0d9488", bg2: "#2dd4bf" }
+    ];
+
+    function findVisualForWord(word) {
+      const upper = word.toUpperCase();
+      if (CUSTOM_WORD_VISUALS[upper]) return CUSTOM_WORD_VISUALS[upper];
+
+      // Try common English stem/root forms (plurals, -ed, -ing, -ly, -er, -est, -ful, -ness, -y)
+      const candidates = [];
+      if (upper.endsWith('IES') && upper.length > 4) candidates.push(upper.slice(0, -3) + 'Y');
+      if (upper.endsWith('ES') && upper.length > 3) candidates.push(upper.slice(0, -2));
+      if (upper.endsWith('S') && upper.length > 3) candidates.push(upper.slice(0, -1));
+      if (upper.endsWith('ING') && upper.length > 5) {
+        const stem = upper.slice(0, -3);
+        candidates.push(stem, stem + 'E');
+        if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2]) {
+          candidates.push(stem.slice(0, -1));
+        }
+      }
+      if (upper.endsWith('ED') && upper.length > 4) {
+        const stem = upper.slice(0, -2);
+        candidates.push(stem, stem + 'E');
+        if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2]) {
+          candidates.push(stem.slice(0, -1));
+        }
+      }
+      if (upper.endsWith('LY') && upper.length > 4) {
+        const stem = upper.slice(0, -2);
+        candidates.push(stem);
+        if (stem.endsWith('I')) candidates.push(stem.slice(0, -1) + 'Y');
+      }
+      if (upper.endsWith('ER') && upper.length > 4) candidates.push(upper.slice(0, -2), upper.slice(0, -1));
+      if (upper.endsWith('EST') && upper.length > 5) candidates.push(upper.slice(0, -3), upper.slice(0, -2));
+      if (upper.endsWith('FUL') && upper.length > 5) candidates.push(upper.slice(0, -3));
+      if (upper.endsWith('NESS') && upper.length > 6) candidates.push(upper.slice(0, -4));
+
+      for (const c of candidates) {
+        if (WORD_CONTEXT_DB[c]) return WORD_CONTEXT_DB[c].icon;
+        if (CUSTOM_WORD_VISUALS[c]) return CUSTOM_WORD_VISUALS[c];
+      }
+
+      // Check compound keywords (length >= 4 so short words like "CAT" don't false-match "CATEGORY")
+      for (const [key, icon] of Object.entries(CUSTOM_WORD_VISUALS)) {
+        if (key.length >= 4 && upper.includes(key)) {
+          return icon;
+        }
+      }
+      return null;
+    }
 
     const DISTRACTOR_SENTENCES = [
       "A purple octopus baked blueberry muffins under the ocean.",
@@ -2345,17 +2483,12 @@
       "A colourful hot-air balloon floated slowly above the sleepy village."
     ];
 
-    const FALLBACK_ICONS = [
-      { icon: "🛹", bg1: "#0ea5e9", bg2: "#38bdf8" },
-      { icon: "📖", bg1: "#8b5cf6", bg2: "#c084fc" },
-      { icon: "🌟", bg1: "#f59e0b", bg2: "#fde047" },
-      { icon: "🚀", bg1: "#ec4899", bg2: "#f472b6" },
-      { icon: "🎯", bg1: "#10b981", bg2: "#34d399" },
-      { icon: "🎨", bg1: "#ef4444", bg2: "#fb923c" }
-    ];
-
-    function buildChildSvgIllustration(icon, bg1, bg2, label) {
+    function buildChildSvgIllustration(icon, bg1, bg2, label, isLetterBadge = false) {
       const safeLabel = label.replace(/[<>&"]/g, '');
+      const centerVisual = isLetterBadge
+        ? `<text x="100" y="118" text-anchor="middle" fill="${bg1}" font-family="Fredoka, Lexend, sans-serif" font-weight="900" font-size="76">${safeLabel.charAt(0) || 'A'}</text>
+           <text x="148" y="54" text-anchor="middle" font-size="22">✨</text>`
+        : `<text x="100" y="118" text-anchor="middle" font-size="68">${icon}</text>`;
       return `
         <svg viewBox="0 0 200 200" class="w-full h-full rounded-2xl" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -2368,9 +2501,9 @@
           <circle cx="34" cy="36" r="18" fill="rgba(255,255,255,0.18)"/>
           <circle cx="170" cy="48" r="12" fill="rgba(255,255,255,0.22)"/>
           <circle cx="160" cy="162" r="24" fill="rgba(255,255,255,0.14)"/>
-          <circle cx="100" cy="96" r="60" fill="rgba(255,255,255,0.92)" stroke="rgba(15,23,42,0.15)" stroke-width="5"/>
-          <text x="100" y="118" text-anchor="middle" font-size="68">${icon}</text>
-          <rect x="26" y="164" width="148" height="24" rx="12" fill="rgba(15,23,42,0.75)"/>
+          <circle cx="100" cy="96" r="60" fill="rgba(255,255,255,0.94)" stroke="rgba(15,23,42,0.15)" stroke-width="5"/>
+          ${centerVisual}
+          <rect x="26" y="164" width="148" height="24" rx="12" fill="rgba(15,23,42,0.78)"/>
           <text x="100" y="180" text-anchor="middle" fill="#ffffff" font-family="Lexend, sans-serif" font-weight="800" font-size="12" letter-spacing="1.5">${safeLabel}</text>
         </svg>
       `;
@@ -2381,7 +2514,7 @@
       const lower = word.toLowerCase();
       const base = WORD_CONTEXT_DB[upper];
       let sentence = '';
-      let icon = '🌟', bg1 = '#0ea5e9', bg2 = '#38bdf8';
+      let icon = null, bg1 = '#0ea5e9', bg2 = '#38bdf8', isLetterBadge = false;
 
       if (base) {
         sentence = base.s;
@@ -2389,13 +2522,21 @@
         bg1 = base.bg1;
         bg2 = base.bg2;
       } else {
-        // Pick deterministic colourful child-friendly badge
+        // Deterministic colour palette per word
         let hash = 0;
         for (let i = 0; i < upper.length; i++) hash = (hash * 31 + upper.charCodeAt(i)) >>> 0;
-        const theme = FALLBACK_ICONS[hash % FALLBACK_ICONS.length];
-        icon = theme.icon;
+        const theme = BADGE_PALETTES[hash % BADGE_PALETTES.length];
         bg1 = theme.bg1;
         bg2 = theme.bg2;
+
+        // Match an exact/root/compound visual; if none exists, use a clean Letter Crest (never a wrong random object!)
+        const matchedIcon = findVisualForWord(upper);
+        if (matchedIcon) {
+          icon = matchedIcon;
+        } else {
+          icon = upper.charAt(0) || 'A';
+          isLetterBadge = true;
+        }
 
         // Smart child-friendly context sentence based on word ending
         if (lower.endsWith('ly') && lower.length > 4) {
@@ -2403,7 +2544,7 @@
         } else if (lower.endsWith('ing') && lower.length > 5) {
           sentence = `The class enjoyed ${lower} together during the sunny afternoon.`;
         } else if (lower.endsWith('ed') && lower.length > 4) {
-          sentence = `Yesterday, Maya ${lower} with her friends at the skatepark.`;
+          sentence = `Yesterday, Maya ${lower} with her friends at the park.`;
         } else if (lower.endsWith('ful') || lower.endsWith('ous')) {
           sentence = `Everyone agreed that the class project looked truly ${lower}.`;
         } else {
@@ -2420,7 +2561,7 @@
       const validDistractors = DISTRACTOR_SENTENCES.filter(d => !d.toLowerCase().includes(lower));
       const distractor = validDistractors[Math.floor(Math.random() * validDistractors.length)] || DISTRACTOR_SENTENCES[0];
 
-      return { word: upper, sentence, distractor, icon, bg1, bg2 };
+      return { word: upper, sentence, distractor, icon, bg1, bg2, isLetterBadge };
     }
 
     // Spin the Wheel State
@@ -2571,8 +2712,14 @@
         wctx.stroke();
         wctx.textAlign = 'center';
         wctx.textBaseline = 'middle';
-        wctx.font = `${Math.round(badgeR * 1.15)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
-        wctx.fillText(info.icon, badgeX, 1);
+        if (info.isLetterBadge) {
+          wctx.fillStyle = info.bg1;
+          wctx.font = `900 ${Math.round(badgeR * 1.2)}px Fredoka, Lexend, sans-serif`;
+          wctx.fillText(info.icon, badgeX, 1);
+        } else {
+          wctx.font = `${Math.round(badgeR * 1.15)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+          wctx.fillText(info.icon, badgeX, 1);
+        }
         wctx.restore();
 
         // Radial spelling word label neatly positioned inside the badge
@@ -2705,7 +2852,7 @@
 
       document.getElementById('wc-word').textContent = word;
       document.getElementById('wc-pts-badge').textContent = isRetry ? '+50 pts' : '+100 pts';
-      document.getElementById('wc-image').innerHTML = buildChildSvgIllustration(data.icon, data.bg1, data.bg2, word);
+      document.getElementById('wc-image').innerHTML = buildChildSvgIllustration(data.icon, data.bg1, data.bg2, word, data.isLetterBadge);
 
       // Randomize A/B order
       const correctFirst = Math.random() < 0.5;
