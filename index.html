@@ -238,8 +238,8 @@
           <div class="px-3.5 py-1.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-xs sm:text-sm font-black text-emerald-700 shadow-sm">
             &#10003; <span id="wheel-score">0</span> pts
           </div>
-          <button type="button" onclick="openSpellingInfographic()" class="px-3 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-500 text-xs font-black text-white shadow-sm">
-            &#128202; Infographic
+          <button type="button" onclick="openAiInfographic()" class="px-3 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-500 text-xs font-black text-white shadow-sm">
+            &#10024; AI Poster
           </button>
           <button type="button" onclick="openSettings()" class="px-3 py-1.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-black text-white shadow-sm">
             &#9881; Settings
@@ -477,20 +477,21 @@
             </div>
             <input id="chk-perm-peek" type="checkbox" onchange="togglePermanentPeek(this.checked)" class="w-5 h-5 accent-amber-500 shrink-0 cursor-pointer" />
           </label>
-          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200">
-            <div class="flex-1 min-w-0">
-              <div class="text-[10px] font-extrabold text-sky-800 uppercase tracking-wider">&#128266; Reading Voice (Real UK audio for words + voice for sentences)</div>
-              <select id="sel-voice" onchange="onVoiceSelect(this.value)" class="mt-0.5 w-full bg-white border border-sky-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 outline-none">
-                <option value="">Auto (Best Natural Female UK)</option>
-              </select>
+          <div class="px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold text-indigo-800 uppercase tracking-wider">&#10024; Gemini AI Voice &amp; Infographics (Cloudflare Worker)</span>
+              <span id="ai-worker-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Not connected</span>
             </div>
-            <button type="button" onclick="testSelectedVoice()" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-black text-xs shadow-sm shrink-0">
-              &#128266; Test
+            <div class="flex gap-1.5">
+              <input id="inp-worker-url" type="url" oninput="saveWorkerUrl(this.value)" placeholder="https://skate-ai-worker.your-name.workers.dev" class="flex-1 bg-white border border-indigo-300 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-800 outline-none focus:border-indigo-500" />
+              <button type="button" onclick="testAiVoice()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[11px] shadow-sm shrink-0">
+                &#128266; Test AI
+              </button>
+            </div>
+            <button type="button" onclick="openAiInfographic()" class="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-500 hover:brightness-105 text-white font-black text-xs tracking-wide shadow-md flex items-center justify-center gap-1.5">
+              <span>&#10024;</span><span>Generate AI Spelling Infographic Poster</span>
             </button>
           </div>
-          <button type="button" onclick="openSpellingInfographic()" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-500 hover:brightness-105 text-white font-black text-xs sm:text-sm tracking-wide shadow-md flex items-center justify-center gap-2">
-            <span>&#128202;</span><span>View Spelling Infographic Poster (Print / Study Guide)</span>
-          </button>
         </div>
 
         <!-- Trick Run Threshold Selector (1, 2, 3, 5, or 8 right answers) -->
@@ -530,68 +531,31 @@
     </div>
 
     <!-- ====================================================================== -->
-    <!-- NOTEBOOK-STYLE SPELLING INFOGRAPHIC POSTER MODAL                       -->
+    <!-- GEMINI AI ILLUSTRATED SPELLING INFOGRAPHIC MODAL                       -->
     <!-- ====================================================================== -->
     <div id="modal-infographic" class="hidden fixed inset-0 z-[55] bg-slate-100 text-slate-900 overflow-y-auto p-3 sm:p-6">
-      <div id="infographic-sheet" class="max-w-5xl mx-auto bg-white rounded-3xl border-2 border-slate-200 shadow-2xl overflow-hidden">
-        <!-- Poster Header Banner -->
-        <div class="bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-500 text-white p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/20 text-[11px] font-black uppercase tracking-widest">
-              &#128202; Visual Study Poster &bull; Skate &amp; Learn
-            </div>
-            <h2 class="text-2xl sm:text-4xl font-black font-display tracking-wide">Spelling Infographic</h2>
-            <p id="info-subtitle" class="text-xs sm:text-sm font-semibold text-sky-100">
-              Visual meanings, tricky-part highlights, memory tips &amp; real UK audio
-            </p>
+      <div id="infographic-sheet" class="max-w-4xl mx-auto bg-white rounded-3xl border-2 border-slate-200 shadow-2xl overflow-hidden">
+        <!-- Header Bar -->
+        <div class="bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-500 text-white p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div>
+            <div class="text-[11px] font-black uppercase tracking-widest text-sky-100">&#10024; Powered by Gemini AI</div>
+            <h2 class="text-xl sm:text-3xl font-black font-display tracking-wide">AI Spelling Infographic Poster</h2>
           </div>
-          <div class="flex items-center gap-2 no-print">
-            <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center gap-1.5">
-              &#128424; Print / Save PDF
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="btn-download-poster" href="#" download="spelling-infographic.png" class="hidden px-3.5 py-2 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm shadow">
+              &#11015; Download PNG
+            </a>
+            <button id="btn-print-poster" type="button" onclick="window.print()" class="hidden px-3.5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow">
+              &#128424; Print / PDF
             </button>
-            <button type="button" onclick="closeSpellingInfographic()" class="px-4 py-2.5 rounded-2xl bg-slate-900/80 hover:bg-slate-900 text-white font-black text-xs sm:text-sm border border-white/30 shadow-lg">
+            <button type="button" onclick="closeAiInfographic()" class="px-3.5 py-2 rounded-2xl bg-slate-900/80 hover:bg-slate-900 text-white font-black text-xs sm:text-sm border border-white/30 shadow">
               &#10005; Close
             </button>
           </div>
         </div>
 
-        <!-- Quick Summary Stat Strip -->
-        <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-7 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="px-2.5 py-1 rounded-xl bg-indigo-100 text-indigo-800 font-black" id="info-stat-count">8 Words</span>
-            <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-black" id="info-stat-longest">Longest: KNOWLEDGE</span>
-            <span class="hidden sm:inline text-slate-500">Highlighted <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-black">gold</span> letters show the tricky part to remember!</span>
-          </div>
-          <span class="text-[11px] text-sky-700 font-extrabold no-print">&#128266; Tap any card to hear the word</span>
-        </div>
-
-        <!-- Infographic Visual Word Grid -->
-        <div id="info-grid" class="p-5 sm:p-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
-        <!-- Bottom Spelling Strategy Strip (NotebookLM Poster Style) -->
-        <div class="bg-slate-900 text-white px-5 sm:px-7 py-5 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t-4 border-amber-400">
-          <div class="rounded-2xl bg-slate-800/90 border border-slate-700 p-3.5 flex items-start gap-3">
-            <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">1</span>
-            <div>
-              <div class="text-xs font-black uppercase tracking-wider text-amber-300">Spot the Tricky Bit</div>
-              <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">Focus on the highlighted gold letters—that's the part most people mix up!</p>
-            </div>
-          </div>
-          <div class="rounded-2xl bg-slate-800/90 border border-slate-700 p-3.5 flex items-start gap-3">
-            <span class="w-8 h-8 rounded-xl bg-cyan-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">2</span>
-            <div>
-              <div class="text-xs font-black uppercase tracking-wider text-cyan-300">Say It &amp; Picture It</div>
-              <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">Tap the speaker to hear the word, picture the photo, and read it in a sentence.</p>
-            </div>
-          </div>
-          <div class="rounded-2xl bg-slate-800/90 border border-slate-700 p-3.5 flex items-start gap-3">
-            <span class="w-8 h-8 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">3</span>
-            <div>
-              <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Look, Cover, Write</div>
-              <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">Close the poster and test yourself in Skate &amp; Learn or Spin the Wheel!</p>
-            </div>
-          </div>
-        </div>
+        <!-- Poster Body -->
+        <div id="ai-poster-body" class="p-5 sm:p-8 flex flex-col items-center justify-center min-h-[360px] text-center"></div>
       </div>
     </div>
   </div>
@@ -990,12 +954,70 @@
       }
     }
 
-    // Real Human UK Pronunciation Audio (Free Dictionary API .mp3) + Voice Picker
+    // Gemini AI Neural Voice (via Cloudflare Worker) + Real UK Dictionary Audio Fallback
     const fetchedAudioMap = {}; // { [UPPER]: url | '' }
+    const aiTtsBlobCache = {};  // { [key]: objectURL }
     let currentAudioEl = null;
     let preferredVoice = null;
-    let selectedVoiceName = '';
-    try { selectedVoiceName = localStorage.getItem('skate_voice_name') || ''; } catch (e) {}
+    let aiWorkerUrl = '';
+    try { aiWorkerUrl = (localStorage.getItem('skate_ai_worker_url') || '').trim().replace(/\/+$/, ''); } catch (e) {}
+
+    function updateWorkerBadge() {
+      const b = document.getElementById('ai-worker-badge');
+      const inp = document.getElementById('inp-worker-url');
+      if (inp && inp.value !== aiWorkerUrl) inp.value = aiWorkerUrl;
+      if (!b) return;
+      if (aiWorkerUrl && /^https?:\/\//i.test(aiWorkerUrl)) {
+        b.textContent = 'Connected ✓';
+        b.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        b.textContent = 'Not connected';
+        b.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+      }
+    }
+
+    function saveWorkerUrl(val) {
+      aiWorkerUrl = (val || '').trim().replace(/\/+$/, '');
+      try { localStorage.setItem('skate_ai_worker_url', aiWorkerUrl); } catch (e) {}
+      updateWorkerBadge();
+    }
+
+    async function playGeminiAiTts(text, isWord = false) {
+      if (!aiWorkerUrl || !/^https?:\/\//i.test(aiWorkerUrl) || !text) return false;
+      const key = `${isWord ? 'w' : 's'}:${text.toLowerCase().trim()}`;
+      try {
+        let blobUrl = aiTtsBlobCache[key];
+        if (!blobUrl) {
+          const res = await fetch(`${aiWorkerUrl}/tts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-App-Pin': APP_PIN },
+            body: JSON.stringify({ text, isWord })
+          });
+          if (!res.ok) return false;
+          const blob = await res.blob();
+          blobUrl = URL.createObjectURL(blob);
+          aiTtsBlobCache[key] = blobUrl;
+        }
+        stopAllSpeech();
+        const audio = new Audio(blobUrl);
+        currentAudioEl = audio;
+        await audio.play();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function testAiVoice() {
+      if (!aiWorkerUrl || !/^https?:\/\//i.test(aiWorkerUrl)) {
+        alert('First paste your Cloudflare Worker URL into the box (e.g. https://skate-ai-worker.your-name.workers.dev).');
+        return;
+      }
+      const ok = await playGeminiAiTts("Hello! Let's practise our spellings and land some awesome skateboard tricks!", false);
+      if (!ok) {
+        alert('Could not reach your Cloudflare Worker. Check that the URL is right and GEMINI_API_KEY is set in Cloudflare.');
+      }
+    }
 
     async function fetchHumanAudioUrl(word) {
       const up = word.toUpperCase();
@@ -1016,7 +1038,6 @@
             }
           }
         }
-        // Strongly prioritise British English (UK) recordings first
         const ukAudio = audios.find(u => /[-_/]uk\b|-uk\.|\/uk\//i.test(u));
         const chosen = ukAudio || audios[0] || '';
         fetchedAudioMap[up] = chosen;
@@ -1044,10 +1065,13 @@
     async function speakSingleWord(word) {
       if (muted || !word) return;
       stopAllSpeech();
+      // 1. Prefer Gemini 3.8 Neural British Voice if Cloudflare Worker is connected
+      if (aiWorkerUrl && await playGeminiAiTts(word.toLowerCase(), true)) return;
+
+      // 2. Otherwise play real human UK dictionary recording
       const up = word.toUpperCase();
       let url = fetchedAudioMap[up];
       if (url === undefined) {
-        // Quick fetch with short timeout so it feels snappy
         try {
           url = await Promise.race([
             fetchHumanAudioUrl(up),
@@ -1061,48 +1085,9 @@
           currentAudioEl = audio;
           await audio.play();
           return;
-        } catch (e) {
-          // Fall through cleanly to browser TTS if audio playback fails
-        }
+        } catch (e) {}
       }
       speakText(word.toLowerCase());
-    }
-
-    function populateVoiceList() {
-      const sel = document.getElementById('sel-voice');
-      if (!sel || !('speechSynthesis' in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices || !voices.length) return;
-
-      const enVoices = voices.filter(v => /^en/i.test(v.lang));
-      // Sort UK Natural/Online voices first, then UK, then other English
-      enVoices.sort((a, b) => {
-        const scoreV = v =>
-          (/en[-_]gb/i.test(v.lang) ? 4 : 0) +
-          (/natural|neural|online|google/i.test(v.name) ? 3 : 0) +
-          (/sonia|libby|serena|kate|female|hazel/i.test(v.name) ? 2 : 0);
-        return scoreV(b) - scoreV(a);
-      });
-
-      const currentVal = selectedVoiceName || sel.value || '';
-      sel.innerHTML = '<option value="">Auto (Best Natural Female UK)</option>' +
-        enVoices.map(v => {
-          const safe = v.name.replace(/[<>&"]/g, '');
-          return `<option value="${safe}">${safe} (${v.lang})</option>`;
-        }).join('');
-      if (currentVal && enVoices.some(v => v.name === currentVal)) {
-        sel.value = currentVal;
-      }
-    }
-
-    function onVoiceSelect(name) {
-      selectedVoiceName = name || '';
-      try { localStorage.setItem('skate_voice_name', selectedVoiceName); } catch (e) {}
-      pickBestFemaleVoice();
-    }
-
-    function testSelectedVoice() {
-      speakText("Hello! Let's practise our spellings and land some awesome skateboard tricks!");
     }
 
     function pickBestFemaleVoice() {
@@ -1110,35 +1095,13 @@
       const voices = window.speechSynthesis.getVoices();
       if (!voices || !voices.length) return null;
 
-      if (selectedVoiceName) {
-        const manual = voices.find(v => v.name === selectedVoiceName);
-        if (manual) {
-          preferredVoice = manual;
-          return manual;
-        }
-      }
-
-      // Priority list of the most natural female voices across Edge, Chrome, Safari, iOS & Windows
       const preferredPatterns = [
-        // 1. Edge / Windows Neural Online UK Female voices (most natural)
         v => /en[-_]gb/i.test(v.lang) && /sonia/i.test(v.name) && /natural|online/i.test(v.name),
         v => /en[-_]gb/i.test(v.lang) && /libby/i.test(v.name) && /natural|online/i.test(v.name),
-        v => /en[-_]gb/i.test(v.lang) && /maisie|abbie|bella|hollie|olivia/i.test(v.name) && /natural|online/i.test(v.name),
-        // 2. Chrome Google UK English Female
         v => /google uk english female/i.test(v.name),
-        // 3. Apple macOS / iOS high-quality UK Female voices
-        v => /en[-_]gb/i.test(v.lang) && /serena|kate|martha|stephanie/i.test(v.name) && /enhanced|premium/i.test(v.name),
         v => /en[-_]gb/i.test(v.lang) && /serena|kate|martha|stephanie/i.test(v.name),
-        // 4. Any Natural/Neural/Online English Female voice (e.g. Ava, Aria, Jenny, Natasha)
-        v => /^en/i.test(v.lang) && /natural|neural|online/i.test(v.name) && /sonia|libby|ava|aria|jenny|natasha|clara|emma|michelle|female/i.test(v.name),
-        // 5. Chrome Google US English (female)
         v => /^google us english$/i.test(v.name),
-        // 6. Standard Windows/System UK Female voices
-        v => /en[-_]gb/i.test(v.lang) && /hazel|susan|female|woman/i.test(v.name),
-        // 7. Any non-male en-GB voice
-        v => /en[-_]gb/i.test(v.lang) && !/male|george|daniel|ryan|thomas|arthur|oliver|alfie|ethan|noah/i.test(v.name),
-        // 8. Any English female voice fallback
-        v => /^en/i.test(v.lang) && /samantha|victoria|karen|moira|tessa|zira|female/i.test(v.name)
+        v => /en[-_]gb/i.test(v.lang) && /hazel|susan|female/i.test(v.name)
       ];
 
       for (const match of preferredPatterns) {
@@ -1153,16 +1116,16 @@
 
     if ('speechSynthesis' in window) {
       pickBestFemaleVoice();
-      populateVoiceList();
-      window.speechSynthesis.onvoiceschanged = () => {
-        pickBestFemaleVoice();
-        populateVoiceList();
-      };
+      window.speechSynthesis.onvoiceschanged = pickBestFemaleVoice;
     }
 
-    function speakText(text) {
+    async function speakText(text) {
       if (muted || !text) return;
       stopAllSpeech();
+      // 1. Prefer Gemini 3.8 Neural British Voice if Cloudflare Worker is connected
+      if (aiWorkerUrl && await playGeminiAiTts(text, false)) return;
+
+      // 2. Fallback to browser speechSynthesis
       try {
         if ('speechSynthesis' in window) {
           const speakNow = () => {
@@ -3083,13 +3046,8 @@
           img.crossOrigin = 'anonymous';
           img.onload = () => {
             fetchedPhotoMap[up] = { url: thumbUrl, img, loaded: true };
-            // Redraw wheel live so real photos pop into the wheel segments immediately!
             if (!document.getElementById('wheel-overlay').classList.contains('hidden')) {
               drawWheel();
-            }
-            // Also refresh infographic poster live if it's currently open!
-            if (!document.getElementById('modal-infographic').classList.contains('hidden')) {
-              renderInfographicCards(currentInfographicWords);
             }
           };
           img.src = thumbUrl;
@@ -3715,125 +3673,77 @@
     })();
 
     // ============================================================================
-    // NOTEBOOK-STYLE SPELLING INFOGRAPHIC GENERATOR
+    // GEMINI AI ILLUSTRATED SPELLING INFOGRAPHIC (VIA CLOUDFLARE WORKER)
     // ============================================================================
-    let currentInfographicWords = [];
+    async function openAiInfographic() {
+      playSound('tap');
+      const modal = document.getElementById('modal-infographic');
+      const body = document.getElementById('ai-poster-body');
+      const dlBtn = document.getElementById('btn-download-poster');
+      const prBtn = document.getElementById('btn-print-poster');
+      dlBtn.classList.add('hidden');
+      prBtn.classList.add('hidden');
+      modal.classList.remove('hidden');
 
-    function highlightTrickySpelling(word) {
-      const upper = word.toUpperCase();
-      // Priority UK primary tricky patterns to spotlight in gold
-      const patterns = [
-        /(OUGH|TION|SION|CIOUS|TIOUS|CIAL|TIAL|GUE$|QUE$|ENCE$|ANCE$|ABLE$|IBLE$|OUS$)/g,
-        /(^KN|^WR|MB$|SC|CH|PH|GH|IGH|EIGH|IE|EI|OU|EA|Y$)/g,
-        /([A-Z])\1/g
-      ];
-      for (const re of patterns) {
-        if (re.test(upper)) {
-          re.lastIndex = 0;
-          return upper.replace(re, m => `<span class="px-1 rounded-md bg-amber-300 text-slate-950">${m}</span>`);
-        }
-      }
-      return upper;
-    }
-
-    function getSpellingMemoryTip(word) {
-      const upper = word.toUpperCase();
-      const dbl = upper.match(/([A-Z])\1/);
-      if (upper.includes('OUGH')) return 'Tricky "OUGH" letter string';
-      if (upper.endsWith('TION') || upper.endsWith('SION')) return `Watch the "-${upper.slice(-4)}" ending`;
-      if (upper.endsWith('CIOUS') || upper.endsWith('TIOUS')) return `Watch the "-${upper.slice(-5)}" ending`;
-      if (upper.endsWith('OUS')) return 'Ends in "-OUS"';
-      if (upper.startsWith('KN')) return 'Silent "K" at the start (KN)';
-      if (upper.startsWith('WR')) return 'Silent "W" at the start (WR)';
-      if (upper.endsWith('GUE') || upper.endsWith('QUE')) return `French-style "-${upper.slice(-3)}" ending`;
-      if (upper.includes('IE')) return 'Notice "I" before "E"';
-      if (upper.includes('EI')) return 'Watch out: "E" before "I"!';
-      if (upper.includes('SC')) return 'Spot the "SC" sound';
-      if (upper.includes('CH')) return 'Check the "CH" sound';
-      if (upper.includes('PH')) return '"PH" makes the /f/ sound';
-      if (dbl) return `Remember the double "${dbl[0]}"!`;
-      if (upper.endsWith('LY')) return 'Adverb ending in "-LY"';
-      return `${upper.length} letters — chunk into syllables`;
-    }
-
-    function boldWordInSentence(sentence, word) {
-      const safeSent = sentence.replace(/[<>&]/g, '');
-      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp(`\\b(${escaped})\\b`, 'gi');
-      return safeSent.replace(re, '<strong class="text-indigo-700 underline decoration-amber-400 decoration-2">$1</strong>');
-    }
-
-    function renderInfographicCards(wordList) {
-      const grid = document.getElementById('info-grid');
-      if (!grid) return;
-
-      grid.innerHTML = wordList.map(w => {
-        const data = getWordContextData(w);
-        const photo = fetchedPhotoMap[w];
-        const safeW = w.replace(/[<>&"]/g, '');
-        const tip = getSpellingMemoryTip(w);
-        const highlighted = highlightTrickySpelling(w);
-        const sentenceHtml = boldWordInSentence(data.sentence, w);
-
-        const mediaHtml = (photo && photo.url)
-          ? `<img src="${photo.url}" alt="${safeW}" class="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-md shrink-0 bg-slate-100" />`
-          : (data.isLetterBadge
-              ? `<div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-black font-display text-white shadow-md shrink-0" style="background:linear-gradient(135deg,${data.bg1},${data.bg2})">${safeW.charAt(0)}</div>`
-              : `<div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-md shrink-0 border-2 border-white" style="background:linear-gradient(135deg,${data.bg1},${data.bg2})">${data.icon}</div>`);
-
-        return `
-          <div onclick="speakSingleWord('${safeW}')" class="group cursor-pointer rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-400 shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col">
-            <div class="h-2 w-full" style="background:linear-gradient(90deg,${data.bg1},${data.bg2})"></div>
-            <div class="p-4 flex-1 flex flex-col gap-3">
-              <div class="flex items-center gap-3">
-                ${mediaHtml}
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-1">
-                    <h3 class="text-xl font-black font-display tracking-wide text-slate-900 break-words">${highlighted}</h3>
-                    <span class="w-8 h-8 rounded-xl bg-sky-100 group-hover:bg-sky-500 text-sky-700 group-hover:text-white flex items-center justify-center text-sm shrink-0 transition-colors no-print" title="Listen">&#128266;</span>
-                  </div>
-                  <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-extrabold text-amber-900">
-                    &#128161; ${tip}
-                  </div>
-                </div>
-              </div>
-              <p class="text-xs sm:text-[13px] font-semibold text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-xl p-2.5 flex-1">
-                ${sentenceHtml}
-              </p>
-            </div>
+      if (!aiWorkerUrl || !/^https?:\/\//i.test(aiWorkerUrl)) {
+        body.innerHTML = `
+          <div class="max-w-md space-y-3 py-8">
+            <div class="text-5xl">&#10024;</div>
+            <h3 class="text-xl font-black text-slate-900">Connect Your Cloudflare AI Worker</h3>
+            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+              To generate real NotebookLM-style Gemini AI posters (and unlock Gemini Neural British Voice), deploy your free Cloudflare Worker and paste its URL into the <strong>Gemini AI Voice &amp; Infographics</strong> box in Settings!
+            </p>
           </div>
         `;
-      }).join('');
-    }
+        return;
+      }
 
-    function openSpellingInfographic() {
-      playSound('tap');
       const raw = parseWordList(document.getElementById('inp-words').value);
-      const activeList = [...new Set(raw.length ? raw : words)];
-      currentInfographicWords = activeList;
+      const activeList = [...new Set(raw.length ? raw : words)].slice(0, 12);
 
-      const longest = activeList.reduce((a, b) => (b.length > a.length ? b : a), activeList[0] || '');
-      document.getElementById('info-stat-count').textContent = `${activeList.length} ${activeList.length === 1 ? 'Word' : 'Words'}`;
-      document.getElementById('info-stat-longest').textContent = `Longest: ${longest} (${longest.length} letters)`;
+      body.innerHTML = `
+        <div class="space-y-4 py-12">
+          <div class="w-14 h-14 mx-auto rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin"></div>
+          <div class="text-lg font-black text-slate-800">Painting your Gemini AI Spelling Infographic...</div>
+          <p class="text-xs font-semibold text-slate-500 max-w-md mx-auto">
+            Creating a bespoke illustrated poster for: <span class="text-indigo-700 font-bold">${activeList.join(', ')}</span>
+          </p>
+        </div>
+      `;
 
-      renderInfographicCards(activeList);
-      document.getElementById('modal-infographic').classList.remove('hidden');
-
-      // Prefetch real photos, real UK audio, and dictionary context sentences for any custom words
-      prefetchWordPhotos(activeList);
-      prefetchHumanAudio(activeList);
-      prefetchCustomWordContexts(activeList).then(() => {
-        if (!document.getElementById('modal-infographic').classList.contains('hidden')) {
-          renderInfographicCards(currentInfographicWords);
+      try {
+        const res = await fetch(`${aiWorkerUrl}/infographic`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-App-Pin': APP_PIN },
+          body: JSON.stringify({ words: activeList })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.image) {
+          throw new Error(data.error || 'Could not generate poster');
         }
-      });
+        body.innerHTML = `<img src="${data.image}" alt="AI Spelling Infographic" class="w-full h-auto rounded-2xl shadow-lg border border-slate-200" />`;
+        dlBtn.href = data.image;
+        dlBtn.classList.remove('hidden');
+        prBtn.classList.remove('hidden');
+        playSound('unlock');
+      } catch (err) {
+        body.innerHTML = `
+          <div class="max-w-md space-y-3 py-8">
+            <div class="text-4xl">&#9888;&#65039;</div>
+            <h3 class="text-lg font-black text-rose-700">Couldn't Generate Poster</h3>
+            <p class="text-xs font-semibold text-slate-600">${String(err.message || err).replace(/[<>&]/g, '')}</p>
+            <button type="button" onclick="openAiInfographic()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white font-black text-xs shadow">Try Again</button>
+          </div>
+        `;
+      }
     }
 
-    function closeSpellingInfographic() {
+    function closeAiInfographic() {
       playSound('tap');
-      stopAllSpeech();
       document.getElementById('modal-infographic').classList.add('hidden');
     }
+
+    updateWorkerBadge();
 
     try {
       const savedWords = localStorage.getItem('skate_custom_words');

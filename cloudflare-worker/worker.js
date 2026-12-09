@@ -1,0 +1,225 @@
+/**
+ * Skate & Learn — Cloudflare Worker Proxy for Gemini 3.8 Neural TTS & Nano Banana 2.1 Infographics
+ *
+ * Environment Secrets (set in Cloudflare Dashboard -> Worker -> Settings -> Variables & Secrets):
+ *   GEMINI_API_KEY  = Your Google AI Studio Gemini API Key (keep secret!)
+ *   APP_PIN         = 007007!!! (optional override; defaults to "007007!!!")
+ *
+ * Endpoints:
+ *   GET  /health       -> Quick status check
+ *   POST /tts          -> { text: string, isWord?: boolean }  -> returns audio/wav (Gemini 3.8 Neural British Female Voice)
+ *   POST /infographic  -> { words: string[], title?: string }  -> returns { image: "data:image/png;base64,..." }
+ */
+
+const ALLOWED_ORIGINS = [
+  "https://mjbowen147.github.io",
+  "http://localhost:8090",
+  "http://127.0.0.1:8090"
+];
+
+function corsHeaders(origin) {
+  const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-App-Pin",
+    "Access-Control-Max-Age": "86400"
+  };
+}
+
+function jsonRes(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders(origin) }
+  });
+}
+
+function base64ToUint8Array(b64) {
+  const bin = atob(b64);
+  const len = bin.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const origin = request.headers.get("Origin") || "";
+    const url = new URL(request.url);
+
+    // Handle CORS preflight
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+
+    if (url.pathname === "/health") {
+      return jsonRes({ ok: true, hasKey: Boolean(env.GEMINI_API_KEY) }, 200, origin);
+    }
+
+    // Protect your Gemini API quota using the app's Classroom PIN
+    const expectedPin = env.APP_PIN || "007007!!!";
+    const providedPin = request.headers.get("X-App-Pin") || "";
+    if (providedPin !== expectedPin) {
+      return jsonRes({ error: "Unauthorized PIN" }, 401, origin);
+    }
+
+    if (!env.GEMINI_API_KEY) {
+      return jsonRes({ error: "GEMINI_API_KEY secret is not configured in Cloudflare Worker settings." }, 500, origin);
+    }
+
+    // =========================================================================
+    // 1. POST /tts — Gemini 3.8 Neural British Female Teacher Voice (WAV)
+    // =========================================================================
+    if (request.method === "POST" && url.pathname === "/tts") {
+      let body;
+      try { body = await request.json(); } catch { return jsonRes({ error: "Invalid JSON" }, 400, origin); }
+      const text = String(body.text || "").trim().slice(0, 260);
+      if (!text) return jsonRes({ error: "Missing text" }, 400, origin);
+
+      // Edge cache lookup (saves quota & makes repeated words/sentences instant!)
+      const cache = caches.default;
+      const cacheKey = new Request(`https://skate-tts-cache.internal/v1/${encodeURIComponent(text.toLowerCase())}`);
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        const resp = new Response(cached.body, cached);
+        Object.entries(corsHeaders(origin)).forEach(([k, v]) => resp.headers.set(k, v));
+        return resp;
+      }
+
+      const stylePrompt = body.isWord
+        ? "warm, clear, natural British female primary school teacher pronouncing a single spelling word clearly"
+        : "warm, friendly, natural British female primary school teacher reading a sentence aloud to a child";
+
+      const geminiResp = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": env.GEMINI_API_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "gemini-3.8-flash-lite-tts",
+          input: [{
+            type: "user_input",
+            content: [{
+              type: "text",
+              text,
+              annotations: [{
+                type: "speech_metadata",
+                style: stylePrompt
+              }]
+            }]
+          }],
+          response_format: { type: "audio" },
+          generation_config: {
+            speech_config: [{ voice: "Kore" }]
+          }
+        })
+      });
+
+      if (!geminiResp.ok) {
+        const errTxt = await geminiResp.text();
+        return jsonRes({ error: "Gemini TTS error", detail: errTxt.slice(0, 400) }, geminiResp.status, origin);
+      }
+
+      const data = await geminiResp.json();
+      // Extract base64 audio from Interactions API response
+      let audioB64 = data?.output_audio?.data || "";
+      let mimeType = data?.output_audio?.mime_type || "audio/wav";
+      if (!audioB64 && Array.isArray(data?.steps)) {
+        for (let i = data.steps.length - 1; i >= 0; i--) {
+          const step = data.steps[i];
+          if (step?.type === "model_output" && Array.isArray(step.content)) {
+            const audioPart = [...step.content].reverse().find(c => c?.type === "audio" && c?.data);
+            if (audioPart) {
+              audioB64 = audioPart.data;
+              mimeType = audioPart.mime_type || "audio/wav";
+              break;
+            }
+          }
+        }
+      }
+
+      if (!audioB64) {
+        return jsonRes({ error: "No audio returned by Gemini TTS" }, 502, origin);
+      }
+
+      const audioBytes = base64ToUint8Array(audioB64);
+      const outResp = new Response(audioBytes, {
+        status: 200,
+        headers: {
+          "Content-Type": mimeType,
+          "Cache-Control": "public, max-age=604800",
+          ...corsHeaders(origin)
+        }
+      });
+
+      ctx.waitUntil(cache.put(cacheKey, outResp.clone()));
+      return outResp;
+    }
+
+    // =========================================================================
+    // 2. POST /infographic — Gemini Nano Banana 2.1 NotebookLM-Style Poster
+    // =========================================================================
+    if (request.method === "POST" && url.pathname === "/infographic") {
+      let body;
+      try { body = await request.json(); } catch { return jsonRes({ error: "Invalid JSON" }, 400, origin); }
+      const words = Array.isArray(body.words)
+        ? body.words.map(w => String(w).trim().toUpperCase()).filter(Boolean).slice(0, 12)
+        : [];
+      if (!words.length) return jsonRes({ error: "Please provide at least one spelling word." }, 400, origin);
+
+      const wordListText = words.join(", ");
+      const prompt = [
+        `Design a stunning, NotebookLM-style educational infographic poster for UK primary school children titled "MASTER YOUR SPELLINGS".`,
+        `Feature ONLY these exact spelling words, spelled with 100% accuracy in bold, crystal-clear British English typography: ${wordListText}.`,
+        `Visual style: clean white and soft pastel cream background, vibrant editorial textbook illustration style, organised into neat colour-coded visual cards with a charming, realistic child-friendly illustration next to each word.`,
+        `Under each word, include a tiny visual highlight of the tricky letter pattern and a short 4-6 word kid-friendly clue.`,
+        `Include a cheerful header banner at the top and a small "Look, Say, Cover, Write, Check" study tip strip at the bottom.`,
+        `Ultra-crisp, legible text, zero misspelled words, zero gibberish, high-resolution classroom wall poster layout.`
+      ].join(" ");
+
+      const geminiResp = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": env.GEMINI_API_KEY,
+          "Content-Type": "application/json",
+          "Api-Revision": "2026-05-20"
+        },
+        body: JSON.stringify({
+          model: "gemini-nano-banana-2.1",
+          input: [{ type: "text", text: prompt }]
+        })
+      });
+
+      if (!geminiResp.ok) {
+        const errTxt = await geminiResp.text();
+        return jsonRes({ error: "Gemini Image error", detail: errTxt.slice(0, 400) }, geminiResp.status, origin);
+      }
+
+      const data = await geminiResp.json();
+      let imgB64 = data?.output_image?.data || "";
+      let mimeType = data?.output_image?.mime_type || "image/png";
+      if (!imgB64 && Array.isArray(data?.steps)) {
+        for (let i = data.steps.length - 1; i >= 0; i--) {
+          const step = data.steps[i];
+          if (step?.type === "model_output" && Array.isArray(step.content)) {
+            const imgPart = [...step.content].reverse().find(c => c?.type === "image" && c?.data);
+            if (imgPart) {
+              imgB64 = imgPart.data;
+              mimeType = imgPart.mime_type || "image/png";
+              break;
+            }
+          }
+        }
+      }
+
+      if (!imgB64) {
+        return jsonRes({ error: "No infographic image returned by Gemini" }, 502, origin);
+      }
+
+      return jsonRes({ image: `data:${mimeType};base64,${imgB64}` }, 200, origin);
+    }
+
+    return jsonRes({ error: "Not found" }, 404, origin);
+  }
+};
