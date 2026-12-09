@@ -238,6 +238,9 @@
           <div class="px-3.5 py-1.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-xs sm:text-sm font-black text-emerald-700 shadow-sm">
             &#10003; <span id="wheel-score">0</span> pts
           </div>
+          <button type="button" onclick="openGeminiPosterPrompt(this)" class="px-3 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-500 text-xs font-black text-white shadow-sm" title="Copy prompt &amp; open Gemini to generate an infographic poster">
+            &#10024; AI Poster
+          </button>
           <button type="button" onclick="openSettings()" class="px-3 py-1.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-black text-white shadow-sm">
             &#9881; Settings
           </button>
@@ -494,6 +497,9 @@
               &#128266; Test
             </button>
           </div>
+          <button type="button" onclick="openGeminiPosterPrompt(this)" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-500 hover:brightness-105 text-white font-black text-xs sm:text-sm tracking-wide shadow-md flex items-center justify-center gap-2">
+            <span>&#10024;</span><span>Create AI Spelling Poster in Gemini (Copies Prompt)</span>
+          </button>
         </div>
 
         <!-- Trick Run Threshold Selector (1, 2, 3, 5, or 8 right answers) -->
@@ -3677,6 +3683,38 @@
         });
       }
     })();
+
+    function openGeminiPosterPrompt(btn) {
+      playSound('tap');
+      const raw = parseWordList(document.getElementById('inp-words').value);
+      const list = [...new Set(raw.length ? raw : words)].slice(0, 12);
+      const prompt =
+        `Create a bright, NotebookLM-style educational infographic poster image for UK primary school children titled "MASTER YOUR SPELLINGS".\n` +
+        `Include ONLY these exact British English spelling words (100% accurate spelling): ${list.join(', ')}.\n` +
+        `Design: clean white/pastel background, organised into neat colour-coded visual cards, each with a charming child-friendly illustration, the word in bold legible typography with the tricky letter pattern highlighted in gold, and a short 4-6 word memory clue underneath.\n` +
+        `Add a cheerful top banner and a small "Look, Say, Cover, Write, Check" study tip strip along the bottom. High-resolution classroom wall poster, zero misspelled words.`;
+
+      const finish = () => {
+        if (btn) {
+          const orig = btn.innerHTML;
+          btn.innerHTML = '&#10003; Prompt Copied! Paste (Ctrl+V) in Gemini';
+          setTimeout(() => { btn.innerHTML = orig; }, 3500);
+        }
+        window.open('https://gemini.google.com/app', '_blank', 'noopener');
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(prompt).then(finish).catch(finish);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = prompt;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        finish();
+      }
+    }
 
     try {
       const savedWords = localStorage.getItem('skate_custom_words');
