@@ -238,7 +238,7 @@
           <div class="px-3.5 py-1.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-xs sm:text-sm font-black text-emerald-700 shadow-sm">
             &#10003; <span id="wheel-score">0</span> pts
           </div>
-          <button type="button" onclick="openGeminiPosterPrompt(this)" class="px-3 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-500 text-xs font-black text-white shadow-sm" title="Copy prompt &amp; open Gemini to generate an infographic poster">
+          <button type="button" onclick="openAiPosterModal()" class="px-3 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-500 text-xs font-black text-white shadow-sm" title="Generate a free AI Spelling Infographic Poster right inside the app">
             &#10024; AI Poster
           </button>
           <button type="button" onclick="openSettings()" class="px-3 py-1.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-black text-white shadow-sm">
@@ -497,8 +497,8 @@
               &#128266; Test
             </button>
           </div>
-          <button type="button" onclick="openGeminiPosterPrompt(this)" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-500 hover:brightness-105 text-white font-black text-xs sm:text-sm tracking-wide shadow-md flex items-center justify-center gap-2">
-            <span>&#10024;</span><span>Create AI Spelling Poster in Gemini (Copies Prompt)</span>
+          <button type="button" onclick="openAiPosterModal()" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-500 hover:brightness-105 text-white font-black text-xs sm:text-sm tracking-wide shadow-md flex items-center justify-center gap-2">
+            <span>&#10024;</span><span>Generate AI Spelling Infographic Poster (Free)</span>
           </button>
         </div>
 
@@ -535,6 +535,35 @@
             &#128274; Lock app with PIN
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- IN-APP FREE GEMINI AI SPELLING INFOGRAPHIC POSTER MODAL                -->
+    <!-- ====================================================================== -->
+    <div id="modal-infographic" class="hidden fixed inset-0 z-[55] bg-slate-900/90 text-slate-900 overflow-y-auto p-3 sm:p-6">
+      <div id="infographic-sheet" class="max-w-5xl mx-auto bg-white rounded-3xl border-2 border-slate-200 shadow-2xl overflow-hidden">
+        <!-- Toolbar (Hidden when printing) -->
+        <div class="bg-gradient-to-r from-indigo-700 via-sky-600 to-teal-500 text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div>
+            <div class="text-[11px] font-black uppercase tracking-widest text-sky-100">&#10024; Free Gemini AI &bull; Real Photos &amp; Memory Tricks</div>
+            <h2 class="text-xl sm:text-2xl font-black font-display tracking-wide">AI Spelling Infographic Poster</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="btn-download-poster" href="#" download="spelling-infographic-poster.png" class="hidden px-4 py-2 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm shadow">
+              &#11015; Download PNG
+            </a>
+            <button id="btn-print-poster" type="button" onclick="window.print()" class="hidden px-4 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow">
+              &#128424; Print / PDF
+            </button>
+            <button type="button" onclick="closeAiPosterModal()" class="px-4 py-2 rounded-2xl bg-slate-900/80 hover:bg-slate-900 text-white font-black text-xs sm:text-sm border border-white/30 shadow">
+              &#10005; Close
+            </button>
+          </div>
+        </div>
+
+        <!-- Generated High-Res PNG Poster View -->
+        <div id="ai-poster-body" class="p-4 sm:p-6 bg-slate-100 flex flex-col items-center justify-center min-h-[380px] text-center"></div>
       </div>
     </div>
   </div>
@@ -979,27 +1008,34 @@
     }
 
     let lastAiTtsStatus = 200;
+    const aiTtsInFlight = {};
 
     async function prefetchGeminiAiTts(text, isWord = false) {
       if (!aiWorkerUrl || !/^https?:\/\//i.test(aiWorkerUrl) || !text) return '';
       const key = `${selectedAiVoice}:${isWord ? 'w' : 's'}:${text.toLowerCase().trim()}`;
       if (aiTtsBlobCache[key]) { lastAiTtsStatus = 200; return aiTtsBlobCache[key]; }
-      try {
-        const res = await fetch(`${aiWorkerUrl}/tts`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-App-Pin': APP_PIN },
-          body: JSON.stringify({ text, isWord, voice: selectedAiVoice })
-        });
-        lastAiTtsStatus = res.status;
-        if (!res.ok) return '';
-        const blob = await res.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        aiTtsBlobCache[key] = blobUrl;
-        return blobUrl;
-      } catch (e) {
-        lastAiTtsStatus = 0;
-        return '';
-      }
+      if (aiTtsInFlight[key]) return aiTtsInFlight[key];
+      aiTtsInFlight[key] = (async () => {
+        try {
+          const res = await fetch(`${aiWorkerUrl}/tts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-App-Pin': APP_PIN },
+            body: JSON.stringify({ text, isWord, voice: selectedAiVoice })
+          });
+          lastAiTtsStatus = res.status;
+          if (!res.ok) return '';
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          aiTtsBlobCache[key] = blobUrl;
+          return blobUrl;
+        } catch (e) {
+          lastAiTtsStatus = 0;
+          return '';
+        } finally {
+          delete aiTtsInFlight[key];
+        }
+      })();
+      return aiTtsInFlight[key];
     }
 
     async function playGeminiAiTts(text, isWord = false) {
@@ -3533,10 +3569,8 @@
 
       document.getElementById('wheel-card').classList.remove('hidden');
       playSound('unlock');
-      // Auto-read the spelling word & prefetch both A/B sentences so tapping sentence speakers is instant!
+      // Auto-read the spelling word using your selected Gemini Neural Voice (no 3x burst so Free Tier stays smooth!)
       setTimeout(() => speakSingleWord(word), 150);
-      prefetchGeminiAiTts(wheelCurrentChoices[0].text, false);
-      prefetchGeminiAiTts(wheelCurrentChoices[1].text, false);
     }
 
     function speakChoice(idx) {
@@ -3695,36 +3729,320 @@
       }
     })();
 
-    function openGeminiPosterPrompt(btn) {
-      playSound('tap');
-      const raw = parseWordList(document.getElementById('inp-words').value);
-      const list = [...new Set(raw.length ? raw : words)].slice(0, 12);
-      const prompt =
-        `Create a bright, NotebookLM-style educational infographic poster image for UK primary school children titled "MASTER YOUR SPELLINGS".\n` +
-        `Include ONLY these exact British English spelling words (100% accurate spelling): ${list.join(', ')}.\n` +
-        `Design: clean white/pastel background, organised into neat colour-coded visual cards, each with a charming child-friendly illustration, the word in bold legible typography with the tricky letter pattern highlighted in gold, and a short 4-6 word memory clue underneath.\n` +
-        `Add a cheerful top banner and a small "Look, Say, Cover, Write, Check" study tip strip along the bottom. High-resolution classroom wall poster, zero misspelled words.`;
-
-      const finish = () => {
-        if (btn) {
-          const orig = btn.innerHTML;
-          btn.innerHTML = '&#10003; Prompt Copied! Paste (Ctrl+V) in Gemini';
-          setTimeout(() => { btn.innerHTML = orig; }, 3500);
+    // ============================================================================
+    // FREE IN-APP GEMINI AI SPELLING INFOGRAPHIC POSTER (HIGH-RES PNG RENDERER)
+    // ============================================================================
+    function wrapCanvasText(c, text, maxW) {
+      const wordsArr = String(text || '').split(/\s+/);
+      const lines = [];
+      let line = '';
+      for (const w of wordsArr) {
+        const test = line ? line + ' ' + w : w;
+        if (c.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
         }
-        window.open('https://gemini.google.com/app', '_blank', 'noopener');
-      };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(prompt).then(finish).catch(finish);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = prompt;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
-        finish();
       }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function renderEditorialPosterPNG(posterData) {
+      const items = Array.isArray(posterData.items) ? posterData.items : [];
+      const cols = 2;
+      const rows = Math.max(1, Math.ceil(items.length / cols));
+      const W = 1600;
+      const headerH = 210;
+      const cardW = 720;
+      const cardH = 248;
+      const gapX = 48;
+      const gapY = 36;
+      const padX = (W - (cols * cardW + (cols - 1) * gapX)) / 2;
+      const padTop = headerH + 44;
+      const footerH = 104;
+      const H = padTop + rows * cardH + (rows - 1) * gapY + 46 + footerH;
+
+      const cEl = document.createElement('canvas');
+      cEl.width = W;
+      cEl.height = H;
+      const g = cEl.getContext('2d');
+
+      // 1. Warm Editorial Cream Paper Background + Subtle Notebook Dot Grid
+      g.fillStyle = '#faf7f0';
+      g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(148, 163, 184, 0.22)';
+      for (let gx = 28; gx < W; gx += 32) {
+        for (let gy = headerH + 20; gy < H - footerH; gy += 32) {
+          g.beginPath();
+          g.arc(gx, gy, 1.8, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+
+      // 2. Vibrant Magazine Header Banner
+      const hGrad = g.createLinearGradient(0, 0, W, headerH);
+      hGrad.addColorStop(0, '#312e81');
+      hGrad.addColorStop(0.5, '#0284c7');
+      hGrad.addColorStop(1, '#0d9488');
+      g.fillStyle = hGrad;
+      g.fillRect(0, 0, W, headerH);
+
+      // Decorative header circles
+      g.fillStyle = 'rgba(255,255,255,0.08)';
+      g.beginPath(); g.arc(130, 50, 110, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(W - 140, 160, 130, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(W - 340, 30, 65, 0, Math.PI * 2); g.fill();
+
+      // Gold accent bar under header
+      g.fillStyle = '#facc15';
+      g.fillRect(0, headerH - 8, W, 8);
+
+      // Badge pill in header
+      g.fillStyle = 'rgba(255,255,255,0.18)';
+      g.beginPath(); g.roundRect(W / 2 - 190, 26, 380, 34, 17); g.fill();
+      g.fillStyle = '#fef08a';
+      g.font = '800 16px Lexend, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('★  EVERGREEN TUITION  •  SPELLING STUDY POSTER  ★', W / 2, 43);
+
+      // Main Title & Subtitle
+      g.fillStyle = '#ffffff';
+      g.font = '800 56px Fredoka, Lexend, sans-serif';
+      g.fillText((posterData.title || 'MASTER YOUR SPELLINGS').toUpperCase(), W / 2, 108);
+
+      g.fillStyle = '#e0f2fe';
+      g.font = '600 22px Lexend, sans-serif';
+      g.fillText(posterData.subtitle || 'Visual meanings, syllable splits & clever memory hooks', W / 2, 162);
+
+      // 3. Draw Each Word Card
+      const cardAccents = [
+        ['#0284c7', '#e0f2fe'], ['#9333ea', '#f3e8ff'], ['#ea580c', '#ffedd5'],
+        ['#059669', '#d1fae5'], ['#db2777', '#fce7f3'], ['#2563eb', '#dbeafe'],
+        ['#d97706', '#fef3c7'], ['#0d9488', '#ccfbf1'], ['#dc2626', '#fee2e2'], ['#4f46e5', '#e0e7ff']
+      ];
+
+      items.forEach((item, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const x = padX + col * (cardW + gapX);
+        const y = padTop + row * (cardH + gapY);
+        const [accent, tint] = cardAccents[idx % cardAccents.length];
+        const upper = String(item.word || '').toUpperCase();
+        const ctxInfo = getWordContextData(upper);
+        const photoEntry = fetchedPhotoMap[upper];
+
+        // Card drop shadow + white body
+        g.save();
+        g.shadowColor = 'rgba(15, 23, 42, 0.10)';
+        g.shadowBlur = 18;
+        g.shadowOffsetY = 8;
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.roundRect(x, y, cardW, cardH, 26); g.fill();
+        g.restore();
+
+        // Crisp card border
+        g.strokeStyle = '#e2e8f0';
+        g.lineWidth = 2.5;
+        g.beginPath(); g.roundRect(x, y, cardW, cardH, 26); g.stroke();
+
+        // Left vertical accent ribbon
+        g.fillStyle = accent;
+        g.beginPath(); g.roundRect(x, y, 16, cardH, [26, 0, 0, 26]); g.fill();
+
+        // Circular Real Photo or Crisp Icon Badge (left side inside card)
+        const imgCx = x + 102;
+        const imgCy = y + cardH / 2;
+        const imgR = 68;
+        g.save();
+        g.beginPath(); g.arc(imgCx, imgCy, imgR + 5, 0, Math.PI * 2);
+        g.fillStyle = tint; g.fill();
+        g.beginPath(); g.arc(imgCx, imgCy, imgR, 0, Math.PI * 2);
+        g.fillStyle = '#ffffff'; g.fill();
+        if (photoEntry && photoEntry.loaded && photoEntry.img) {
+          g.save();
+          g.clip();
+          const iw = photoEntry.img.naturalWidth || 100;
+          const ih = photoEntry.img.naturalHeight || 100;
+          const sc = Math.max((imgR * 2) / iw, (imgR * 2) / ih);
+          g.drawImage(photoEntry.img, imgCx - (iw * sc) / 2, imgCy - (ih * sc) / 2, iw * sc, ih * sc);
+          g.restore();
+        } else {
+          const bGrad = g.createLinearGradient(imgCx - imgR, imgCy - imgR, imgCx + imgR, imgCy + imgR);
+          bGrad.addColorStop(0, ctxInfo.bg1);
+          bGrad.addColorStop(1, ctxInfo.bg2);
+          g.fillStyle = bGrad;
+          g.fill();
+          g.fillStyle = '#ffffff';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.font = ctxInfo.isLetterBadge ? '900 62px Fredoka, sans-serif' : '58px "Segoe UI Emoji", sans-serif';
+          g.fillText(ctxInfo.isLetterBadge ? upper.charAt(0) : ctxInfo.icon, imgCx, imgCy + 4);
+        }
+        g.beginPath(); g.arc(imgCx, imgCy, imgR, 0, Math.PI * 2);
+        g.lineWidth = 4; g.strokeStyle = accent; g.stroke();
+        g.restore();
+
+        // Text column start
+        const tx = x + 194;
+        const maxTextW = cardW - 216;
+
+        // Big Word with Tricky Substring Highlighted in Gold!
+        g.textAlign = 'left';
+        g.textBaseline = 'alphabetic';
+        const wordFontSize = upper.length > 10 ? 34 : 40;
+        g.font = `800 ${wordFontSize}px Fredoka, Lexend, sans-serif`;
+        const tricky = String(item.tricky || '').toUpperCase();
+        const tIdx = tricky && tricky.length >= 2 ? upper.indexOf(tricky) : -1;
+        const wordY = y + 58;
+
+        if (tIdx >= 0) {
+          const pre = upper.slice(0, tIdx);
+          const mid = upper.slice(tIdx, tIdx + tricky.length);
+          const post = upper.slice(tIdx + tricky.length);
+          const preW = g.measureText(pre).width;
+          const midW = g.measureText(mid).width;
+
+          g.fillStyle = '#fef08a';
+          g.beginPath(); g.roundRect(tx + preW - 4, wordY - wordFontSize + 5, midW + 8, wordFontSize + 4, 8); g.fill();
+          g.fillStyle = '#0f172a';
+          g.fillText(pre, tx, wordY);
+          g.fillStyle = '#b45309';
+          g.fillText(mid, tx + preW, wordY);
+          g.fillStyle = '#0f172a';
+          g.fillText(post, tx + preW + midW, wordY);
+        } else {
+          g.fillStyle = '#0f172a';
+          g.fillText(upper, tx, wordY);
+        }
+
+        // Syllable Breakdown Pill (top-right of card)
+        const sylText = String(item.syllables || upper).toUpperCase();
+        g.font = '800 15px Lexend, sans-serif';
+        const sylW = Math.min(200, g.measureText(sylText).width + 22);
+        g.fillStyle = tint;
+        g.beginPath(); g.roundRect(x + cardW - sylW - 20, y + 24, sylW, 30, 15); g.fill();
+        g.fillStyle = accent;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(sylText, x + cardW - sylW / 2 - 20, y + 39);
+
+        // Gemini Clever Mnemonic Callout Box
+        const mnText = '💡 ' + (item.mnemonic || `Look carefully at the letters in ${upper}!`);
+        g.font = '700 17px Lexend, sans-serif';
+        g.textAlign = 'left';
+        g.textBaseline = 'alphabetic';
+        const mnLines = wrapCanvasText(g, mnText, maxTextW - 22).slice(0, 2);
+        const mnBoxH = mnLines.length > 1 ? 56 : 38;
+        g.fillStyle = '#fffbeb';
+        g.strokeStyle = '#fcd34d';
+        g.lineWidth = 2;
+        g.beginPath(); g.roundRect(tx, y + 76, maxTextW, mnBoxH, 12); g.fill(); g.stroke();
+        g.fillStyle = '#92400e';
+        mnLines.forEach((ln, li) => g.fillText(ln, tx + 12, y + 101 + li * 22));
+
+        // Context Sentence underneath
+        const sentText = item.sentence || ctxInfo.sentence;
+        g.font = '600 17px Lexend, sans-serif';
+        g.fillStyle = '#334155';
+        const sentLines = wrapCanvasText(g, sentText, maxTextW).slice(0, 3);
+        const sentStartY = y + 76 + mnBoxH + 28;
+        sentLines.forEach((ln, li) => g.fillText(ln, tx, sentStartY + li * 23));
+      });
+
+      // 4. Editorial Bottom Study Ribbon
+      const fy = H - footerH;
+      g.fillStyle = '#0f172a';
+      g.fillRect(0, fy, W, footerH);
+      g.fillStyle = '#38bdf8';
+      g.fillRect(0, fy, W, 5);
+
+      g.fillStyle = '#facc15';
+      g.font = '800 22px Fredoka, Lexend, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('1. LOOK AT THE GOLD LETTERS   •   2. SAY IN SYLLABLES   •   3. COVER & WRITE   •   4. CHECK!', W / 2, fy + 40);
+
+      g.fillStyle = '#94a3b8';
+      g.font = '600 15px Lexend, sans-serif';
+      g.fillText('Generated with Evergreen Tuition • Skate & Learn App', W / 2, fy + 74);
+
+      return cEl.toDataURL('image/png');
+    }
+
+    async function openAiPosterModal() {
+      playSound('tap');
+      const modal = document.getElementById('modal-infographic');
+      const body = document.getElementById('ai-poster-body');
+      const dlBtn = document.getElementById('btn-download-poster');
+      const prBtn = document.getElementById('btn-print-poster');
+      dlBtn.classList.add('hidden');
+      prBtn.classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      const raw = parseWordList(document.getElementById('inp-words').value);
+      const list = [...new Set(raw.length ? raw : words)].slice(0, 10);
+
+      body.innerHTML = `
+        <div class="space-y-4 py-12">
+          <div class="w-14 h-14 mx-auto rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin"></div>
+          <div class="text-lg font-black text-slate-800">Building your AI Spelling Infographic Poster...</div>
+          <p class="text-xs font-semibold text-slate-500 max-w-md mx-auto">
+            Gemini AI is crafting memory tricks, syllable splits &amp; photos for: <span class="text-indigo-700 font-bold">${list.join(', ')}</span>
+          </p>
+        </div>
+      `;
+
+      // Start loading real photos in parallel with Gemini's free study data!
+      const photoPromise = prefetchWordPhotos(list);
+      let posterData = null;
+
+      try {
+        const res = await fetch(`${aiWorkerUrl}/infographic`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-App-Pin': APP_PIN },
+          body: JSON.stringify({ words: list })
+        });
+        const json = await res.json();
+        if (res.ok && Array.isArray(json.items) && json.items.length) {
+          posterData = json;
+        }
+      } catch (e) {}
+
+      // Wait briefly for photos to finish loading (max 2.5s so it always feels snappy)
+      await Promise.race([photoPromise, new Promise(r => setTimeout(r, 2500))]);
+
+      // Fallback if Worker hasn't been updated to v3 yet: still render a full poster using local context data!
+      if (!posterData) {
+        posterData = {
+          title: 'MASTER YOUR SPELLINGS',
+          subtitle: 'Visual meanings, tricky-letter highlights & context sentences',
+          items: list.map(w => {
+            const d = getWordContextData(w);
+            return {
+              word: w,
+              syllables: w,
+              tricky: (w.match(/(OUGH|TION|SION|IOUS|OUS|CH|PH|KN|WR|IE|EI|([A-Z])\2)/) || [''])[0],
+              mnemonic: `Focus on the highlighted letters in ${w}!`,
+              sentence: d.sentence
+            };
+          })
+        };
+      }
+
+      const pngUrl = renderEditorialPosterPNG(posterData);
+      body.innerHTML = `<img src="${pngUrl}" alt="AI Spelling Infographic Poster" class="w-full h-auto rounded-2xl shadow-xl border border-slate-200 bg-white" />`;
+      dlBtn.href = pngUrl;
+      dlBtn.classList.remove('hidden');
+      prBtn.classList.remove('hidden');
+      playSound('unlock');
+    }
+
+    function closeAiPosterModal() {
+      playSound('tap');
+      document.getElementById('modal-infographic').classList.add('hidden');
     }
 
     try {

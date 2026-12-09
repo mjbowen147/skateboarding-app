@@ -53,7 +53,7 @@ export default {
     }
 
     if (url.pathname === "/health") {
-      return jsonRes({ ok: true, version: "v2-multi-voice", hasKey: Boolean(env.GEMINI_API_KEY) }, 200, origin);
+      return jsonRes({ ok: true, version: "v3-free-poster", hasKey: Boolean(env.GEMINI_API_KEY) }, 200, origin);
     }
 
     // Protect your Gemini API quota using the app's Classroom PIN
@@ -161,66 +161,85 @@ export default {
     }
 
     // =========================================================================
-    // 2. POST /infographic — Gemini Nano Banana 2.1 NotebookLM-Style Poster
+    // 2. POST /infographic — Free Gemini 3.5 Flash-Lite NotebookLM Study Data
     // =========================================================================
     if (request.method === "POST" && url.pathname === "/infographic") {
       let body;
       try { body = await request.json(); } catch { return jsonRes({ error: "Invalid JSON" }, 400, origin); }
       const words = Array.isArray(body.words)
-        ? body.words.map(w => String(w).trim().toUpperCase()).filter(Boolean).slice(0, 12)
+        ? body.words.map(w => String(w).trim().toUpperCase()).filter(Boolean).slice(0, 10)
         : [];
       if (!words.length) return jsonRes({ error: "Please provide at least one spelling word." }, 400, origin);
 
-      const wordListText = words.join(", ");
-      const prompt = [
-        `Design a stunning, NotebookLM-style educational infographic poster for UK primary school children titled "MASTER YOUR SPELLINGS".`,
-        `Feature ONLY these exact spelling words, spelled with 100% accuracy in bold, crystal-clear British English typography: ${wordListText}.`,
-        `Visual style: clean white and soft pastel cream background, vibrant editorial textbook illustration style, organised into neat colour-coded visual cards with a charming, realistic child-friendly illustration next to each word.`,
-        `Under each word, include a tiny visual highlight of the tricky letter pattern and a short 4-6 word kid-friendly clue.`,
-        `Include a cheerful header banner at the top and a small "Look, Say, Cover, Write, Check" study tip strip at the bottom.`,
-        `Ultra-crisp, legible text, zero misspelled words, zero gibberish, high-resolution classroom wall poster layout.`
-      ].join(" ");
+      // Edge cache lookup
+      const cache = caches.default;
+      const cacheKey = new Request(`https://skate-poster-cache.internal/v3/${encodeURIComponent(words.join(","))}`);
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        const resp = new Response(cached.body, cached);
+        Object.entries(corsHeaders(origin)).forEach(([k, v]) => resp.headers.set(k, v));
+        return resp;
+      }
+
+      const prompt = `You are a brilliant UK primary school English teacher creating a visual NotebookLM-style spelling study poster.
+For ONLY these exact British English words: ${words.join(", ")}
+
+Return ONLY valid raw JSON (no markdown fences, no commentary) with this exact shape:
+{
+  "title": "Short fun poster title (3-5 words)",
+  "subtitle": "Cheerful 1-line study tagline for primary pupils",
+  "items": [
+    {
+      "word": "EXACT_UPPERCASE_WORD",
+      "syllables": "SYL · LA · BLES",
+      "tricky": "exact 2-4 letter tricky substring inside the word",
+      "mnemonic": "Clever, memorable 6-12 word kid-friendly memory trick or hook (e.g. '1 Collar (C), 2 Sleeves (SS)!')",
+      "sentence": "Short vivid child-friendly British English sentence (8-14 words) using the word naturally."
+    }
+  ]
+}`;
 
       const geminiResp = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
         method: "POST",
         headers: {
           "x-goog-api-key": env.GEMINI_API_KEY,
-          "Content-Type": "application/json",
-          "Api-Revision": "2026-05-20"
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: "gemini-nano-banana-2.1",
+          model: "gemini-3.5-flash-lite",
           input: [{ type: "text", text: prompt }]
         })
       });
 
       if (!geminiResp.ok) {
         const errTxt = await geminiResp.text();
-        return jsonRes({ error: "Gemini Image error", detail: errTxt.slice(0, 400) }, geminiResp.status, origin);
+        return jsonRes({ error: "Gemini Poster AI error", detail: errTxt.slice(0, 400) }, geminiResp.status, origin);
       }
 
       const data = await geminiResp.json();
-      let imgB64 = data?.output_image?.data || "";
-      let mimeType = data?.output_image?.mime_type || "image/png";
-      if (!imgB64 && Array.isArray(data?.steps)) {
+      let rawText = data?.output_text || "";
+      if (!rawText && Array.isArray(data?.steps)) {
         for (let i = data.steps.length - 1; i >= 0; i--) {
           const step = data.steps[i];
           if (step?.type === "model_output" && Array.isArray(step.content)) {
-            const imgPart = [...step.content].reverse().find(c => c?.type === "image" && c?.data);
-            if (imgPart) {
-              imgB64 = imgPart.data;
-              mimeType = imgPart.mime_type || "image/png";
-              break;
-            }
+            const txtPart = step.content.find(c => c?.type === "text" && c?.text);
+            if (txtPart) { rawText = txtPart.text; break; }
           }
         }
       }
 
-      if (!imgB64) {
-        return jsonRes({ error: "No infographic image returned by Gemini" }, 502, origin);
+      // Strip accidental markdown fences if present and parse JSON
+      const cleaned = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/i, "").trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch (e) {
+        return jsonRes({ error: "Could not parse AI study data", detail: cleaned.slice(0, 250) }, 502, origin);
       }
 
-      return jsonRes({ image: `data:${mimeType};base64,${imgB64}` }, 200, origin);
+      const outResp = jsonRes(parsed, 200, origin);
+      ctx.waitUntil(cache.put(cacheKey, outResp.clone()));
+      return outResp;
     }
 
     return jsonRes({ error: "Not found" }, 404, origin);
