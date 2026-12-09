@@ -986,24 +986,34 @@
       updateWorkerBadge();
     }
 
+    async function prefetchGeminiAiTts(text, isWord = false) {
+      if (!aiWorkerUrl || !/^https?:\/\//i.test(aiWorkerUrl) || !text) return '';
+      const key = `${isWord ? 'w' : 's'}:${text.toLowerCase().trim()}`;
+      if (aiTtsBlobCache[key]) return aiTtsBlobCache[key];
+      try {
+        const res = await fetch(`${aiWorkerUrl}/tts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-App-Pin': APP_PIN },
+          body: JSON.stringify({ text, isWord })
+        });
+        if (!res.ok) return '';
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        aiTtsBlobCache[key] = blobUrl;
+        return blobUrl;
+      } catch (e) {
+        return '';
+      }
+    }
+
     async function playGeminiAiTts(text, isWord = false) {
       if (!aiWorkerUrl || !/^https?:\/\//i.test(aiWorkerUrl) || !text) return false;
-      const key = `${isWord ? 'w' : 's'}:${text.toLowerCase().trim()}`;
       try {
-        let blobUrl = aiTtsBlobCache[key];
-        if (!blobUrl) {
-          const res = await fetch(`${aiWorkerUrl}/tts`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-App-Pin': APP_PIN },
-            body: JSON.stringify({ text, isWord })
-          });
-          if (!res.ok) return false;
-          const blob = await res.blob();
-          blobUrl = URL.createObjectURL(blob);
-          aiTtsBlobCache[key] = blobUrl;
-        }
+        const blobUrl = await prefetchGeminiAiTts(text, isWord);
+        if (!blobUrl) return false;
         stopAllSpeech();
         const audio = new Audio(blobUrl);
+        audio.playbackRate = 1.1;
         currentAudioEl = audio;
         await audio.play();
         return true;
@@ -1242,6 +1252,8 @@
         updatePeekDisplay(false);
         drawSpell();
         setTimeout(() => speakWord(true), 250);
+        const nextW = words[(wIdx + 1) % words.length];
+        if (nextW) prefetchGeminiAiTts(nextW.toLowerCase(), true);
       } else {
         const labels = {
           tables: 'Times Tables',
@@ -3412,6 +3424,8 @@
             playSound('unlock');
             document.getElementById('wheel-prompt').textContent = `Landed on: ${landedWord}!`;
             // Wordwall-style zoom-in toward the 9 o'clock pointer & landed keyword, with a 2.5s pause to read the word
+            // Prefetch Gemini AI voice during the 2.5s zoom pause so it plays with ZERO delay!
+            prefetchGeminiAiTts(landedWord.toLowerCase(), true);
             const zw = document.getElementById('wheel-zoom-wrap');
             if (zw) zw.style.transform = 'scale(1.36) translateX(13%)';
             setTimeout(() => {
@@ -3516,8 +3530,10 @@
 
       document.getElementById('wheel-card').classList.remove('hidden');
       playSound('unlock');
-      // Auto-read the spelling word using real human UK dictionary audio (with voice fallback)
-      setTimeout(() => speakSingleWord(word), 250);
+      // Auto-read the spelling word & prefetch both A/B sentences so tapping sentence speakers is instant!
+      setTimeout(() => speakSingleWord(word), 150);
+      prefetchGeminiAiTts(wheelCurrentChoices[0].text, false);
+      prefetchGeminiAiTts(wheelCurrentChoices[1].text, false);
     }
 
     function speakChoice(idx) {
@@ -3723,7 +3739,10 @@
         });
         const data = await res.json();
         if (!res.ok || !data.image) {
-          throw new Error(data.error || 'Could not generate poster');
+          const msg = (data.detail && data.detail.includes('Free Tier'))
+            ? 'Gemini image generation requires enabling Pay-As-You-Go billing on your Google AI Studio key (a few pence per poster) at https://ai.dev/rate-limit.'
+            : (data.error || 'Could not generate poster');
+          throw new Error(msg);
         }
         body.innerHTML = `<img src="${data.image}" alt="AI Spelling Infographic" class="w-full h-auto rounded-2xl shadow-lg border border-slate-200" />`;
         dlBtn.href = data.image;
