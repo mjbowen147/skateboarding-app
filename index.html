@@ -474,13 +474,24 @@
             </div>
             <input id="chk-perm-peek" type="checkbox" onchange="togglePermanentPeek(this.checked)" class="w-5 h-5 accent-amber-500 shrink-0 cursor-pointer" />
           </label>
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200">
-            <div class="text-left">
-              <div class="text-xs font-extrabold text-emerald-900">&#128266; Gemini Neural British Voice</div>
-              <div class="text-[10px] font-semibold text-emerald-700">Connected automatically via evergreen-ai</div>
+          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="flex-1 min-w-0 text-left">
+              <div class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">&#128266; Gemini Neural Voice</div>
+              <select id="sel-ai-voice" onchange="setAiVoice(this.value)" class="mt-0.5 w-full bg-white border border-emerald-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500">
+                <option value="Sulafat">Sulafat — Warm (Female)</option>
+                <option value="Aoede">Aoede — Breezy (Female)</option>
+                <option value="Zephyr">Zephyr — Bright (Female)</option>
+                <option value="Leda">Leda — Youthful (Female)</option>
+                <option value="Vindemiatrix">Vindemiatrix — Gentle (Female)</option>
+                <option value="Callirrhoe">Callirrhoe — Easy-going (Female)</option>
+                <option value="Laomedeia">Laomedeia — Upbeat (Female)</option>
+                <option value="Kore">Kore — Clear &amp; Firm (Female)</option>
+                <option value="Puck">Puck — Upbeat (Male)</option>
+                <option value="Achird">Achird — Friendly (Male)</option>
+              </select>
             </div>
-            <button type="button" onclick="testAiVoice()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm shrink-0">
-              &#128266; Test Voice
+            <button type="button" onclick="testAiVoice()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm shrink-0">
+              &#128266; Test
             </button>
           </div>
         </div>
@@ -923,10 +934,23 @@
     let preferredVoice = null;
     const DEFAULT_AI_WORKER_URL = 'https://evergreen-ai.mattbowentuition.workers.dev';
     let aiWorkerUrl = DEFAULT_AI_WORKER_URL;
+    let selectedAiVoice = 'Sulafat';
     try {
       const savedUrl = (localStorage.getItem('skate_ai_worker_url') || '').trim().replace(/\/+$/, '');
       if (savedUrl) aiWorkerUrl = savedUrl;
+      const savedVoice = (localStorage.getItem('skate_ai_voice') || '').trim();
+      if (savedVoice) selectedAiVoice = savedVoice;
     } catch (e) {}
+
+    function setAiVoice(v) {
+      selectedAiVoice = (v || 'Sulafat').trim();
+      try { localStorage.setItem('skate_ai_voice', selectedAiVoice); } catch (e) {}
+    }
+
+    (function syncAiVoiceSelect() {
+      const sel = document.getElementById('sel-ai-voice');
+      if (sel) sel.value = selectedAiVoice;
+    })();
 
     function updateWorkerBadge() {
       const b = document.getElementById('ai-worker-badge');
@@ -950,13 +974,13 @@
 
     async function prefetchGeminiAiTts(text, isWord = false) {
       if (!aiWorkerUrl || !/^https?:\/\//i.test(aiWorkerUrl) || !text) return '';
-      const key = `${isWord ? 'w' : 's'}:${text.toLowerCase().trim()}`;
+      const key = `${selectedAiVoice}:${isWord ? 'w' : 's'}:${text.toLowerCase().trim()}`;
       if (aiTtsBlobCache[key]) return aiTtsBlobCache[key];
       try {
         const res = await fetch(`${aiWorkerUrl}/tts`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-App-Pin': APP_PIN },
-          body: JSON.stringify({ text, isWord })
+          body: JSON.stringify({ text, isWord, voice: selectedAiVoice })
         });
         if (!res.ok) return '';
         const blob = await res.blob();

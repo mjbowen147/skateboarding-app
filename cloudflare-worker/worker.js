@@ -76,9 +76,12 @@ export default {
       const text = String(body.text || "").trim().slice(0, 260);
       if (!text) return jsonRes({ error: "Missing text" }, 400, origin);
 
-      // Edge cache lookup (saves quota & makes repeated words/sentences instant!)
+      const rawVoice = String(body.voice || "Sulafat").trim();
+      const voice = /^[A-Za-z0-9_-]{2,64}$/.test(rawVoice) ? rawVoice : "Sulafat";
+
+      // Edge cache lookup (keyed by voice + text so switching voices works immediately!)
       const cache = caches.default;
-      const cacheKey = new Request(`https://skate-tts-cache.internal/v1/${encodeURIComponent(text.toLowerCase())}`);
+      const cacheKey = new Request(`https://skate-tts-cache.internal/v2/${encodeURIComponent(voice)}/${encodeURIComponent(text.toLowerCase())}`);
       const cached = await cache.match(cacheKey);
       if (cached) {
         const resp = new Response(cached.body, cached);
@@ -87,8 +90,8 @@ export default {
       }
 
       const stylePrompt = body.isWord
-        ? "warm, clear, natural British female primary school teacher pronouncing a single spelling word clearly"
-        : "warm, friendly, natural British female primary school teacher reading a sentence aloud to a child";
+        ? "warm, clear, natural British primary school teacher pronouncing a single spelling word clearly"
+        : "warm, friendly, natural British primary school teacher reading a sentence aloud to a child";
 
       const geminiResp = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
         method: "POST",
@@ -111,7 +114,7 @@ export default {
           }],
           response_format: { type: "audio" },
           generation_config: {
-            speech_config: [{ voice: "Kore" }]
+            speech_config: [{ voice }]
           }
         })
       });
