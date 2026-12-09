@@ -53,7 +53,7 @@ export default {
     }
 
     if (url.pathname === "/health") {
-      return jsonRes({ ok: true, version: "v3-free-poster", hasKey: Boolean(env.GEMINI_API_KEY) }, 200, origin);
+      return jsonRes({ ok: true, version: "v4-clear-tips", hasKey: Boolean(env.GEMINI_API_KEY) }, 200, origin);
     }
 
     // Protect your Gemini API quota using the app's Classroom PIN
@@ -171,9 +171,9 @@ export default {
         : [];
       if (!words.length) return jsonRes({ error: "Please provide at least one spelling word." }, 400, origin);
 
-      // Edge cache lookup
+      // Edge cache lookup (v4: plain, sensible UK spelling tips — no forced acronyms)
       const cache = caches.default;
-      const cacheKey = new Request(`https://skate-poster-cache.internal/v3/${encodeURIComponent(words.join(","))}`);
+      const cacheKey = new Request(`https://skate-poster-cache.internal/v4/${encodeURIComponent(words.join(","))}`);
       const cached = await cache.match(cacheKey);
       if (cached) {
         const resp = new Response(cached.body, cached);
@@ -181,23 +181,30 @@ export default {
         return resp;
       }
 
-      const prompt = `You are a brilliant UK primary school English teacher creating a visual NotebookLM-style spelling study poster.
+      const prompt = `You are an experienced UK primary school English teacher writing clear, sensible spelling study notes for ages 7-11.
 For ONLY these exact British English words: ${words.join(", ")}
 
-Return ONLY valid raw JSON (no markdown fences, no commentary) with this exact shape:
+Return ONLY valid raw JSON (no markdown fences, no extra text) with this exact shape:
 {
-  "title": "Short fun poster title (3-5 words)",
-  "subtitle": "Cheerful 1-line study tagline for primary pupils",
+  "title": "Short clear poster title (3-5 words)",
+  "subtitle": "Friendly 1-line study tagline for primary pupils",
   "items": [
     {
       "word": "EXACT_UPPERCASE_WORD",
       "syllables": "SYL · LA · BLES",
-      "tricky": "exact 2-4 letter tricky substring inside the word",
-      "mnemonic": "Clever, memorable 6-12 word kid-friendly memory trick or hook (e.g. '1 Collar (C), 2 Sleeves (SS)!')",
-      "sentence": "Short vivid child-friendly British English sentence (8-14 words) using the word naturally."
+      "tricky": "exact 2-4 letter tricky substring inside the word (must appear verbatim in word)",
+      "mnemonic": "ONE plain, sensible, crystal-clear spelling tip (8-14 words) explaining the real spelling rule, root word, silent letter, or double letter. STRICT RULES: NEVER invent silly acronyms, NEVER make up fake words or forced puns, and make sure the tip makes 100% literal English sense to a child.",
+      "sentence": "Short natural child-friendly British English sentence (8-14 words) using the word correctly."
     }
   ]
-}`;
+}
+
+Good examples of the "mnemonic" field:
+- RECOGNISE -> "Remember the silent-sounding 'g' in the middle and British '-ise' ending."
+- PRIVILEGE -> "Watch the 'i' in the middle and '-lege' at the end (no 'd'!)."
+- VARIETY -> "Comes from 'vary': change the 'y' to 'i', then add '-ety'."
+- SUGGEST -> "Spot the double 'gg' in the middle of the word."
+- ANCIENT -> "Remember 'i' before 'e' in the '-cient' ending."`;
 
       const geminiResp = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
         method: "POST",

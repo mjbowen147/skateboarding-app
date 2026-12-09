@@ -3889,30 +3889,39 @@
         const tx = x + 194;
         const maxTextW = cardW - 216;
 
-        // Big Word with Tricky Substring Highlighted in Gold!
+        // Big Word with Tricky Substring Highlighted in Gold (drawn cleanly letter-by-letter so characters NEVER overlap!)
         g.textAlign = 'left';
         g.textBaseline = 'alphabetic';
-        const wordFontSize = upper.length > 10 ? 34 : 40;
-        g.font = `800 ${wordFontSize}px Fredoka, Lexend, sans-serif`;
+        const wordFontSize = upper.length > 10 ? 32 : 38;
+        g.font = `800 ${wordFontSize}px Lexend, sans-serif`;
         const tricky = String(item.tricky || '').toUpperCase();
         const tIdx = tricky && tricky.length >= 2 ? upper.indexOf(tricky) : -1;
         const wordY = y + 58;
 
         if (tIdx >= 0) {
-          const pre = upper.slice(0, tIdx);
-          const mid = upper.slice(tIdx, tIdx + tricky.length);
-          const post = upper.slice(tIdx + tricky.length);
-          const preW = g.measureText(pre).width;
-          const midW = g.measureText(mid).width;
+          const tEnd = tIdx + tricky.length;
+          // Measure each letter's exact position with clean uniform spacing
+          const charX = [];
+          let curX = tx;
+          for (let ci = 0; ci < upper.length; ci++) {
+            if (ci === tIdx && ci > 0) curX += 4;
+            charX.push(curX);
+            curX += g.measureText(upper[ci]).width + 1.5;
+            if (ci === tEnd - 1 && ci < upper.length - 1) curX += 4;
+          }
+          const pillStart = charX[tIdx] - 4;
+          const pillEnd = charX[tEnd - 1] + g.measureText(upper[tEnd - 1]).width + 4;
 
+          // Gold highlight pill strictly behind the tricky letters
           g.fillStyle = '#fef08a';
-          g.beginPath(); g.roundRect(tx + preW - 4, wordY - wordFontSize + 5, midW + 8, wordFontSize + 4, 8); g.fill();
-          g.fillStyle = '#0f172a';
-          g.fillText(pre, tx, wordY);
-          g.fillStyle = '#b45309';
-          g.fillText(mid, tx + preW, wordY);
-          g.fillStyle = '#0f172a';
-          g.fillText(post, tx + preW + midW, wordY);
+          g.beginPath();
+          g.roundRect(pillStart, wordY - wordFontSize + 5, pillEnd - pillStart, wordFontSize + 4, 8);
+          g.fill();
+
+          for (let ci = 0; ci < upper.length; ci++) {
+            g.fillStyle = (ci >= tIdx && ci < tEnd) ? '#b45309' : '#0f172a';
+            g.fillText(upper[ci], charX[ci], wordY);
+          }
         } else {
           g.fillStyle = '#0f172a';
           g.fillText(upper, tx, wordY);
