@@ -256,48 +256,48 @@
         </button>
       </div>
 
-      <!-- Word Challenge Card Modal (Shown when wheel stops on a word) -->
-      <div id="wheel-card" class="hidden fixed inset-0 z-[45] flex items-center justify-center p-3 sm:p-5 bg-slate-950/88">
-        <div class="panel border-2 border-cyan-400/80 rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <!-- Word Challenge Card Modal (Shown when wheel stops on a word — large & obscures wheel for full focus) -->
+      <div id="wheel-card" class="hidden fixed inset-0 z-[45] flex items-center justify-center p-3 sm:p-6 bg-white">
+        <div class="bg-slate-900 border-4 border-cyan-400 rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl space-y-5">
           <!-- Word Title + Speaker -->
-          <div class="flex items-center justify-between gap-3 border-b border-slate-700/80 pb-3">
-            <button type="button" onclick="speakText(wheelCurrentWord)" class="w-12 h-12 rounded-2xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 font-black text-2xl flex items-center justify-center shadow-lg shrink-0" title="Listen to word">
+          <div class="flex items-center justify-between gap-3 border-b border-slate-700/80 pb-4">
+            <button type="button" onclick="speakText(wheelCurrentWord.toLowerCase())" class="w-14 h-14 rounded-2xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 font-black text-3xl flex items-center justify-center shadow-lg shrink-0" title="Listen to word">
               &#128266;
             </button>
             <div class="text-center flex-1">
-              <div class="text-[11px] font-extrabold uppercase tracking-widest text-cyan-400">Which sentence uses this spelling in context?</div>
-              <h2 id="wc-word" class="text-3xl sm:text-4xl font-black font-display tracking-wide text-white mt-0.5">BICYCLE</h2>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-cyan-400">Which sentence uses this spelling in context?</div>
+              <h2 id="wc-word" class="text-4xl sm:text-5xl font-black font-display tracking-wide text-white mt-1">BICYCLE</h2>
             </div>
-            <div class="w-12 shrink-0 text-right">
-              <span id="wc-pts-badge" class="inline-block px-2 py-1 rounded-xl bg-amber-500/20 border border-amber-400/60 text-[11px] font-black text-amber-300">+100</span>
+            <div class="w-16 shrink-0 text-right">
+              <span id="wc-pts-badge" class="inline-block px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-xs font-black text-amber-300">+100</span>
             </div>
           </div>
 
-          <!-- Illustration + 2 Sentence Choices -->
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-            <!-- Child-Appropriate Illustration -->
+          <!-- Illustration / Real Photo + 2 Sentence Choices -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 sm:gap-6 items-center">
+            <!-- Child-Appropriate Real Photo / Illustration -->
             <div class="sm:col-span-5 flex flex-col items-center justify-center">
-              <div id="wc-image" class="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl bg-slate-900 border-2 border-slate-700 flex items-center justify-center overflow-hidden shadow-inner p-2"></div>
+              <div id="wc-image" class="w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center overflow-hidden shadow-inner p-2"></div>
             </div>
 
             <!-- Two Sentence Options -->
-            <div class="sm:col-span-7 space-y-3">
-              <div id="wc-opt-0-wrap" class="flex items-stretch gap-2">
-                <button id="wc-opt-0" type="button" onclick="answerWheelChoice(0)" class="flex-1 text-left p-3.5 rounded-2xl bg-sky-600/90 hover:bg-sky-500 border-2 border-sky-300/80 text-white font-bold text-sm sm:text-base leading-snug shadow-lg transition-all flex items-start gap-2.5">
-                  <span class="w-7 h-7 rounded-xl bg-slate-950/35 font-black text-sm flex items-center justify-center shrink-0 mt-0.5">A</span>
+            <div class="sm:col-span-7 space-y-4">
+              <div id="wc-opt-0-wrap" class="flex items-stretch gap-2.5">
+                <button id="wc-opt-0" type="button" onclick="answerWheelChoice(0)" class="flex-1 text-left p-4 sm:p-5 rounded-2xl bg-sky-600/95 hover:bg-sky-500 border-2 border-sky-300/80 text-white font-bold text-base sm:text-lg leading-snug shadow-lg transition-all flex items-start gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-slate-950/35 font-black text-base flex items-center justify-center shrink-0 mt-0.5">A</span>
                   <span id="wc-opt-0-text" class="flex-1"></span>
                 </button>
-                <button type="button" onclick="speakChoice(0)" class="w-11 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lg flex items-center justify-center shrink-0 shadow" title="Read sentence A aloud">
+                <button type="button" onclick="speakChoice(0)" class="w-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xl flex items-center justify-center shrink-0 shadow" title="Read sentence A aloud">
                   &#128266;
                 </button>
               </div>
 
-              <div id="wc-opt-1-wrap" class="flex items-stretch gap-2">
-                <button id="wc-opt-1" type="button" onclick="answerWheelChoice(1)" class="flex-1 text-left p-3.5 rounded-2xl bg-rose-600/90 hover:bg-rose-500 border-2 border-rose-300/80 text-white font-bold text-sm sm:text-base leading-snug shadow-lg transition-all flex items-start gap-2.5">
-                  <span class="w-7 h-7 rounded-xl bg-slate-950/35 font-black text-sm flex items-center justify-center shrink-0 mt-0.5">B</span>
+              <div id="wc-opt-1-wrap" class="flex items-stretch gap-2.5">
+                <button id="wc-opt-1" type="button" onclick="answerWheelChoice(1)" class="flex-1 text-left p-4 sm:p-5 rounded-2xl bg-rose-600/95 hover:bg-rose-500 border-2 border-rose-300/80 text-white font-bold text-base sm:text-lg leading-snug shadow-lg transition-all flex items-start gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-slate-950/35 font-black text-base flex items-center justify-center shrink-0 mt-0.5">B</span>
                   <span id="wc-opt-1-text" class="flex-1"></span>
                 </button>
-                <button type="button" onclick="speakChoice(1)" class="w-11 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lg flex items-center justify-center shrink-0 shadow" title="Read sentence B aloud">
+                <button type="button" onclick="speakChoice(1)" class="w-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xl flex items-center justify-center shrink-0 shadow" title="Read sentence B aloud">
                   &#128266;
                 </button>
               </div>
@@ -305,7 +305,7 @@
           </div>
 
           <!-- Feedback Banner -->
-          <div id="wc-feedback" class="hidden text-center py-2.5 px-4 rounded-2xl font-black text-sm sm:text-base"></div>
+          <div id="wc-feedback" class="hidden text-center py-3 px-4 rounded-2xl font-black text-base sm:text-lg"></div>
         </div>
       </div>
 
@@ -3105,16 +3105,20 @@
         wctx.stroke();
 
         // Rotate to slice midline
+        const midA = startA + sliceAngle / 2;
+        const onLeftHalf = Math.cos(midA) < 0;
         wctx.translate(cx, cy);
-        wctx.rotate(startA + sliceAngle / 2);
+        wctx.rotate(midA);
 
-        // Wordwall-style circular real photo (or matched icon/letter crest) near outer rim of slice
+        // Wordwall-style circular real photo (kept upright!) near outer rim of slice
         const badgeR = n > 12 ? 16 : 21;
         const badgeX = R - badgeR - 10;
         const photoEntry = fetchedPhotoMap[word];
         wctx.save();
+        wctx.translate(badgeX, 0);
+        wctx.rotate(-midA); // Keep photo/icon upright on every slice!
         wctx.beginPath();
-        wctx.arc(badgeX, 0, badgeR, 0, Math.PI * 2);
+        wctx.arc(0, 0, badgeR, 0, Math.PI * 2);
         wctx.fillStyle = 'rgba(255,255,255,0.95)';
         wctx.fill();
         if (photoEntry && photoEntry.loaded && photoEntry.img) {
@@ -3125,7 +3129,7 @@
           const scale = Math.max((badgeR * 2) / iw, (badgeR * 2) / ih);
           const dw = iw * scale;
           const dh = ih * scale;
-          wctx.drawImage(photoEntry.img, badgeX - dw / 2, -dh / 2, dw, dh);
+          wctx.drawImage(photoEntry.img, -dw / 2, -dh / 2, dw, dh);
           wctx.restore();
         } else {
           wctx.textAlign = 'center';
@@ -3133,30 +3137,37 @@
           if (info.isLetterBadge) {
             wctx.fillStyle = info.bg1;
             wctx.font = `900 ${Math.round(badgeR * 1.15)}px Fredoka, Lexend, sans-serif`;
-            wctx.fillText(info.icon, badgeX, 1);
+            wctx.fillText(info.icon, 0, 1);
           } else {
             wctx.font = `${Math.round(badgeR * 1.15)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
-            wctx.fillText(info.icon, badgeX, 1);
+            wctx.fillText(info.icon, 0, 1);
           }
         }
         wctx.beginPath();
-        wctx.arc(badgeX, 0, badgeR, 0, Math.PI * 2);
+        wctx.arc(0, 0, badgeR, 0, Math.PI * 2);
         wctx.lineWidth = 2.5;
         wctx.strokeStyle = '#ffffff';
         wctx.stroke();
         wctx.restore();
 
-        // Radial spelling word label neatly positioned inside the badge
-        wctx.textAlign = 'right';
-        wctx.textBaseline = 'middle';
-        wctx.fillStyle = '#ffffff';
+        // Radial spelling word label — automatically flipped 180° on the left half so text is NEVER upside down!
         const textMaxX = badgeX - badgeR - 8;
         const availW = Math.max(60, textMaxX - 42);
         const fontSize = Math.max(11, Math.min(20, Math.floor((availW * 1.45) / Math.max(word.length, 6))));
+        wctx.save();
+        if (onLeftHalf) {
+          wctx.rotate(Math.PI);
+          wctx.textAlign = 'left';
+        } else {
+          wctx.textAlign = 'right';
+        }
+        wctx.textBaseline = 'middle';
+        wctx.fillStyle = '#ffffff';
         wctx.font = `800 ${fontSize}px Lexend, sans-serif`;
         wctx.shadowColor = 'rgba(0,0,0,0.42)';
         wctx.shadowBlur = 3;
-        wctx.fillText(word, textMaxX, 0);
+        wctx.fillText(word, onLeftHalf ? -textMaxX : textMaxX, 0);
+        wctx.restore();
         wctx.restore();
       }
 
@@ -3220,14 +3231,14 @@
             drawWheel();
             playSound('unlock');
             document.getElementById('wheel-prompt').textContent = `Landed on: ${landedWord}!`;
-            // Wordwall-style zoom-in toward the 9 o'clock pointer & landed keyword
+            // Wordwall-style zoom-in toward the 9 o'clock pointer & landed keyword, with a 2.5s pause to read the word
             const zw = document.getElementById('wheel-zoom-wrap');
             if (zw) zw.style.transform = 'scale(1.36) translateX(13%)';
             setTimeout(() => {
               document.getElementById('btn-spin-wheel').disabled = false;
               document.getElementById('btn-spin-wheel').classList.remove('opacity-50');
               openWheelWordCard(landedWord);
-            }, 780);
+            }, 2500);
           } else {
             document.getElementById('btn-spin-wheel').disabled = false;
             document.getElementById('btn-spin-wheel').classList.remove('opacity-50');
@@ -3316,8 +3327,8 @@
       const b1 = document.getElementById('wc-opt-1');
       b0.disabled = false;
       b1.disabled = false;
-      b0.className = "flex-1 text-left p-3.5 rounded-2xl bg-sky-600/90 hover:bg-sky-500 border-2 border-sky-300/80 text-white font-bold text-sm sm:text-base leading-snug shadow-lg transition-all flex items-start gap-2.5";
-      b1.className = "flex-1 text-left p-3.5 rounded-2xl bg-rose-600/90 hover:bg-rose-500 border-2 border-rose-300/80 text-white font-bold text-sm sm:text-base leading-snug shadow-lg transition-all flex items-start gap-2.5";
+      b0.className = "flex-1 text-left p-4 sm:p-5 rounded-2xl bg-sky-600/95 hover:bg-sky-500 border-2 border-sky-300/80 text-white font-bold text-base sm:text-lg leading-snug shadow-lg transition-all flex items-start gap-3";
+      b1.className = "flex-1 text-left p-4 sm:p-5 rounded-2xl bg-rose-600/95 hover:bg-rose-500 border-2 border-rose-300/80 text-white font-bold text-base sm:text-lg leading-snug shadow-lg transition-all flex items-start gap-3";
 
       const fb = document.getElementById('wc-feedback');
       fb.classList.add('hidden');
