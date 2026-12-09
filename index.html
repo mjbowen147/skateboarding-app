@@ -493,7 +493,7 @@
                 <option value="Achird">Achird — Friendly (Male)</option>
               </select>
             </div>
-            <button type="button" onclick="testAiVoice()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm shrink-0">
+            <button id="btn-test-ai-voice" type="button" onclick="testAiVoice()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm shrink-0">
               &#128266; Test
             </button>
           </div>
@@ -978,22 +978,26 @@
       updateWorkerBadge();
     }
 
+    let lastAiTtsStatus = 200;
+
     async function prefetchGeminiAiTts(text, isWord = false) {
       if (!aiWorkerUrl || !/^https?:\/\//i.test(aiWorkerUrl) || !text) return '';
       const key = `${selectedAiVoice}:${isWord ? 'w' : 's'}:${text.toLowerCase().trim()}`;
-      if (aiTtsBlobCache[key]) return aiTtsBlobCache[key];
+      if (aiTtsBlobCache[key]) { lastAiTtsStatus = 200; return aiTtsBlobCache[key]; }
       try {
         const res = await fetch(`${aiWorkerUrl}/tts`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-App-Pin': APP_PIN },
           body: JSON.stringify({ text, isWord, voice: selectedAiVoice })
         });
+        lastAiTtsStatus = res.status;
         if (!res.ok) return '';
         const blob = await res.blob();
         const blobUrl = URL.createObjectURL(blob);
         aiTtsBlobCache[key] = blobUrl;
         return blobUrl;
       } catch (e) {
+        lastAiTtsStatus = 0;
         return '';
       }
     }
@@ -1015,13 +1019,20 @@
     }
 
     async function testAiVoice() {
-      if (!aiWorkerUrl || !/^https?:\/\//i.test(aiWorkerUrl)) {
-        alert('First paste your Cloudflare Worker URL into the box (e.g. https://skate-ai-worker.your-name.workers.dev).');
-        return;
-      }
+      const btn = document.getElementById('btn-test-ai-voice');
+      if (btn) { btn.disabled = true; btn.innerHTML = '&#9203; ...'; }
       const ok = await playGeminiAiTts("Hello! Let's practise our spellings and land some awesome skateboard tricks!", false);
-      if (!ok) {
-        alert('Could not reach your Cloudflare Worker. Check that the URL is right and GEMINI_API_KEY is set in Cloudflare.');
+      if (btn) {
+        btn.disabled = false;
+        if (ok) {
+          btn.innerHTML = '&#128266; Test';
+        } else if (lastAiTtsStatus === 429) {
+          btn.innerHTML = '&#9203; Wait 15s';
+          setTimeout(() => { btn.innerHTML = '&#128266; Test'; }, 3500);
+        } else {
+          btn.innerHTML = '&#9888; Retry';
+          setTimeout(() => { btn.innerHTML = '&#128266; Test'; }, 2500);
+        }
       }
     }
 

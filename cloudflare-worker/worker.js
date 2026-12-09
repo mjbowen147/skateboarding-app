@@ -53,7 +53,7 @@ export default {
     }
 
     if (url.pathname === "/health") {
-      return jsonRes({ ok: true, hasKey: Boolean(env.GEMINI_API_KEY) }, 200, origin);
+      return jsonRes({ ok: true, version: "v2-multi-voice", hasKey: Boolean(env.GEMINI_API_KEY) }, 200, origin);
     }
 
     // Protect your Gemini API quota using the app's Classroom PIN
