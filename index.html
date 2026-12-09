@@ -959,8 +959,12 @@
     const aiTtsBlobCache = {};  // { [key]: objectURL }
     let currentAudioEl = null;
     let preferredVoice = null;
-    let aiWorkerUrl = '';
-    try { aiWorkerUrl = (localStorage.getItem('skate_ai_worker_url') || '').trim().replace(/\/+$/, ''); } catch (e) {}
+    const DEFAULT_AI_WORKER_URL = 'https://evergreen-ai.mattbowentuition.workers.dev';
+    let aiWorkerUrl = DEFAULT_AI_WORKER_URL;
+    try {
+      const savedUrl = (localStorage.getItem('skate_ai_worker_url') || '').trim().replace(/\/+$/, '');
+      if (savedUrl) aiWorkerUrl = savedUrl;
+    } catch (e) {}
 
     function updateWorkerBadge() {
       const b = document.getElementById('ai-worker-badge');
