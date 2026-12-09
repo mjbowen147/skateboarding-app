@@ -35,6 +35,15 @@
     /* No backdrop-filter used anywhere for strict Hyperbeam compatibility */
     .panel { background: rgba(15, 23, 42, 0.96); }
     .modal-bg { background: rgba(6, 9, 19, 0.94); }
+    @media print {
+      body, html { overflow: visible !important; height: auto !important; background: #ffffff !important; }
+      body * { visibility: hidden; }
+      #modal-infographic, #modal-infographic * { visibility: visible; }
+      #modal-infographic { position: static !important; inset: auto !important; background: #ffffff !important; padding: 0 !important; overflow: visible !important; }
+      #infographic-sheet { box-shadow: none !important; border: none !important; max-width: 100% !important; margin: 0 !important; }
+      .no-print { display: none !important; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
   </style>
 </head>
 <body>
@@ -229,6 +238,9 @@
           <div class="px-3.5 py-1.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-xs sm:text-sm font-black text-emerald-700 shadow-sm">
             &#10003; <span id="wheel-score">0</span> pts
           </div>
+          <button type="button" onclick="openSpellingInfographic()" class="px-3 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-500 text-xs font-black text-white shadow-sm">
+            &#128202; Infographic
+          </button>
           <button type="button" onclick="openSettings()" class="px-3 py-1.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-black text-white shadow-sm">
             &#9881; Settings
           </button>
@@ -390,7 +402,7 @@
 
     <!-- Pre-Game & In-Game Settings Modal (Clean White Theme) -->
     <div id="modal-set" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white text-slate-900">
-      <div class="bg-white border-2 border-slate-200 rounded-3xl max-w-lg w-full p-6 text-center space-y-4 shadow-[0_16px_50px_rgba(15,23,42,0.12)]">
+      <div class="bg-white border-2 border-slate-200 rounded-3xl max-w-lg w-full max-h-[95vh] overflow-y-auto p-5 sm:p-6 text-center space-y-3.5 shadow-[0_16px_50px_rgba(15,23,42,0.12)]">
         <div class="flex items-center justify-center gap-2">
           <span class="text-3xl">&#128761;</span>
           <h1 class="text-2xl md:text-3xl font-black font-display tracking-wide text-slate-900">Skate &amp; Learn <span class="text-xs bg-cyan-500 text-white px-2 py-0.5 rounded-full font-sans uppercase font-black">v2 Follow-Cam</span></h1>
@@ -476,6 +488,9 @@
               &#128266; Test
             </button>
           </div>
+          <button type="button" onclick="openSpellingInfographic()" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-500 hover:brightness-105 text-white font-black text-xs sm:text-sm tracking-wide shadow-md flex items-center justify-center gap-2">
+            <span>&#128202;</span><span>View Spelling Infographic Poster (Print / Study Guide)</span>
+          </button>
         </div>
 
         <!-- Trick Run Threshold Selector (1, 2, 3, 5, or 8 right answers) -->
@@ -510,6 +525,72 @@
           <button type="button" onpointerdown="reLockApp()" onmousedown="reLockApp()" onclick="reLockApp()" class="text-xs text-slate-500 hover:text-amber-600 font-bold underline transition-colors">
             &#128274; Lock app with PIN
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- NOTEBOOK-STYLE SPELLING INFOGRAPHIC POSTER MODAL                       -->
+    <!-- ====================================================================== -->
+    <div id="modal-infographic" class="hidden fixed inset-0 z-[55] bg-slate-100 text-slate-900 overflow-y-auto p-3 sm:p-6">
+      <div id="infographic-sheet" class="max-w-5xl mx-auto bg-white rounded-3xl border-2 border-slate-200 shadow-2xl overflow-hidden">
+        <!-- Poster Header Banner -->
+        <div class="bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-500 text-white p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/20 text-[11px] font-black uppercase tracking-widest">
+              &#128202; Visual Study Poster &bull; Skate &amp; Learn
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-black font-display tracking-wide">Spelling Infographic</h2>
+            <p id="info-subtitle" class="text-xs sm:text-sm font-semibold text-sky-100">
+              Visual meanings, tricky-part highlights, memory tips &amp; real UK audio
+            </p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center gap-1.5">
+              &#128424; Print / Save PDF
+            </button>
+            <button type="button" onclick="closeSpellingInfographic()" class="px-4 py-2.5 rounded-2xl bg-slate-900/80 hover:bg-slate-900 text-white font-black text-xs sm:text-sm border border-white/30 shadow-lg">
+              &#10005; Close
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Summary Stat Strip -->
+        <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-7 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="px-2.5 py-1 rounded-xl bg-indigo-100 text-indigo-800 font-black" id="info-stat-count">8 Words</span>
+            <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-black" id="info-stat-longest">Longest: KNOWLEDGE</span>
+            <span class="hidden sm:inline text-slate-500">Highlighted <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-black">gold</span> letters show the tricky part to remember!</span>
+          </div>
+          <span class="text-[11px] text-sky-700 font-extrabold no-print">&#128266; Tap any card to hear the word</span>
+        </div>
+
+        <!-- Infographic Visual Word Grid -->
+        <div id="info-grid" class="p-5 sm:p-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- Bottom Spelling Strategy Strip (NotebookLM Poster Style) -->
+        <div class="bg-slate-900 text-white px-5 sm:px-7 py-5 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t-4 border-amber-400">
+          <div class="rounded-2xl bg-slate-800/90 border border-slate-700 p-3.5 flex items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">1</span>
+            <div>
+              <div class="text-xs font-black uppercase tracking-wider text-amber-300">Spot the Tricky Bit</div>
+              <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">Focus on the highlighted gold letters—that's the part most people mix up!</p>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-slate-800/90 border border-slate-700 p-3.5 flex items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-cyan-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">2</span>
+            <div>
+              <div class="text-xs font-black uppercase tracking-wider text-cyan-300">Say It &amp; Picture It</div>
+              <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">Tap the speaker to hear the word, picture the photo, and read it in a sentence.</p>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-slate-800/90 border border-slate-700 p-3.5 flex items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">3</span>
+            <div>
+              <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Look, Cover, Write</div>
+              <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">Close the poster and test yourself in Skate &amp; Learn or Spin the Wheel!</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -3006,6 +3087,10 @@
             if (!document.getElementById('wheel-overlay').classList.contains('hidden')) {
               drawWheel();
             }
+            // Also refresh infographic poster live if it's currently open!
+            if (!document.getElementById('modal-infographic').classList.contains('hidden')) {
+              renderInfographicCards(currentInfographicWords);
+            }
           };
           img.src = thumbUrl;
         } catch (e) {}
@@ -3628,6 +3713,127 @@
         });
       }
     })();
+
+    // ============================================================================
+    // NOTEBOOK-STYLE SPELLING INFOGRAPHIC GENERATOR
+    // ============================================================================
+    let currentInfographicWords = [];
+
+    function highlightTrickySpelling(word) {
+      const upper = word.toUpperCase();
+      // Priority UK primary tricky patterns to spotlight in gold
+      const patterns = [
+        /(OUGH|TION|SION|CIOUS|TIOUS|CIAL|TIAL|GUE$|QUE$|ENCE$|ANCE$|ABLE$|IBLE$|OUS$)/g,
+        /(^KN|^WR|MB$|SC|CH|PH|GH|IGH|EIGH|IE|EI|OU|EA|Y$)/g,
+        /([A-Z])\1/g
+      ];
+      for (const re of patterns) {
+        if (re.test(upper)) {
+          re.lastIndex = 0;
+          return upper.replace(re, m => `<span class="px-1 rounded-md bg-amber-300 text-slate-950">${m}</span>`);
+        }
+      }
+      return upper;
+    }
+
+    function getSpellingMemoryTip(word) {
+      const upper = word.toUpperCase();
+      const dbl = upper.match(/([A-Z])\1/);
+      if (upper.includes('OUGH')) return 'Tricky "OUGH" letter string';
+      if (upper.endsWith('TION') || upper.endsWith('SION')) return `Watch the "-${upper.slice(-4)}" ending`;
+      if (upper.endsWith('CIOUS') || upper.endsWith('TIOUS')) return `Watch the "-${upper.slice(-5)}" ending`;
+      if (upper.endsWith('OUS')) return 'Ends in "-OUS"';
+      if (upper.startsWith('KN')) return 'Silent "K" at the start (KN)';
+      if (upper.startsWith('WR')) return 'Silent "W" at the start (WR)';
+      if (upper.endsWith('GUE') || upper.endsWith('QUE')) return `French-style "-${upper.slice(-3)}" ending`;
+      if (upper.includes('IE')) return 'Notice "I" before "E"';
+      if (upper.includes('EI')) return 'Watch out: "E" before "I"!';
+      if (upper.includes('SC')) return 'Spot the "SC" sound';
+      if (upper.includes('CH')) return 'Check the "CH" sound';
+      if (upper.includes('PH')) return '"PH" makes the /f/ sound';
+      if (dbl) return `Remember the double "${dbl[0]}"!`;
+      if (upper.endsWith('LY')) return 'Adverb ending in "-LY"';
+      return `${upper.length} letters — chunk into syllables`;
+    }
+
+    function boldWordInSentence(sentence, word) {
+      const safeSent = sentence.replace(/[<>&]/g, '');
+      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`\\b(${escaped})\\b`, 'gi');
+      return safeSent.replace(re, '<strong class="text-indigo-700 underline decoration-amber-400 decoration-2">$1</strong>');
+    }
+
+    function renderInfographicCards(wordList) {
+      const grid = document.getElementById('info-grid');
+      if (!grid) return;
+
+      grid.innerHTML = wordList.map(w => {
+        const data = getWordContextData(w);
+        const photo = fetchedPhotoMap[w];
+        const safeW = w.replace(/[<>&"]/g, '');
+        const tip = getSpellingMemoryTip(w);
+        const highlighted = highlightTrickySpelling(w);
+        const sentenceHtml = boldWordInSentence(data.sentence, w);
+
+        const mediaHtml = (photo && photo.url)
+          ? `<img src="${photo.url}" alt="${safeW}" class="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-md shrink-0 bg-slate-100" />`
+          : (data.isLetterBadge
+              ? `<div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-black font-display text-white shadow-md shrink-0" style="background:linear-gradient(135deg,${data.bg1},${data.bg2})">${safeW.charAt(0)}</div>`
+              : `<div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-md shrink-0 border-2 border-white" style="background:linear-gradient(135deg,${data.bg1},${data.bg2})">${data.icon}</div>`);
+
+        return `
+          <div onclick="speakSingleWord('${safeW}')" class="group cursor-pointer rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-400 shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col">
+            <div class="h-2 w-full" style="background:linear-gradient(90deg,${data.bg1},${data.bg2})"></div>
+            <div class="p-4 flex-1 flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                ${mediaHtml}
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <h3 class="text-xl font-black font-display tracking-wide text-slate-900 break-words">${highlighted}</h3>
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 group-hover:bg-sky-500 text-sky-700 group-hover:text-white flex items-center justify-center text-sm shrink-0 transition-colors no-print" title="Listen">&#128266;</span>
+                  </div>
+                  <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-extrabold text-amber-900">
+                    &#128161; ${tip}
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs sm:text-[13px] font-semibold text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-xl p-2.5 flex-1">
+                ${sentenceHtml}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSpellingInfographic() {
+      playSound('tap');
+      const raw = parseWordList(document.getElementById('inp-words').value);
+      const activeList = [...new Set(raw.length ? raw : words)];
+      currentInfographicWords = activeList;
+
+      const longest = activeList.reduce((a, b) => (b.length > a.length ? b : a), activeList[0] || '');
+      document.getElementById('info-stat-count').textContent = `${activeList.length} ${activeList.length === 1 ? 'Word' : 'Words'}`;
+      document.getElementById('info-stat-longest').textContent = `Longest: ${longest} (${longest.length} letters)`;
+
+      renderInfographicCards(activeList);
+      document.getElementById('modal-infographic').classList.remove('hidden');
+
+      // Prefetch real photos, real UK audio, and dictionary context sentences for any custom words
+      prefetchWordPhotos(activeList);
+      prefetchHumanAudio(activeList);
+      prefetchCustomWordContexts(activeList).then(() => {
+        if (!document.getElementById('modal-infographic').classList.contains('hidden')) {
+          renderInfographicCards(currentInfographicWords);
+        }
+      });
+    }
+
+    function closeSpellingInfographic() {
+      playSound('tap');
+      stopAllSpeech();
+      document.getElementById('modal-infographic').classList.add('hidden');
+    }
 
     try {
       const savedWords = localStorage.getItem('skate_custom_words');
