@@ -261,7 +261,7 @@
         <div class="bg-slate-900 border-4 border-cyan-400 rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl space-y-5">
           <!-- Word Title + Speaker -->
           <div class="flex items-center justify-between gap-3 border-b border-slate-700/80 pb-4">
-            <button type="button" onclick="speakText(wheelCurrentWord.toLowerCase())" class="w-14 h-14 rounded-2xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 font-black text-3xl flex items-center justify-center shadow-lg shrink-0" title="Listen to word">
+            <button type="button" onclick="speakSingleWord(wheelCurrentWord)" class="w-14 h-14 rounded-2xl bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 font-black text-3xl flex items-center justify-center shadow-lg shrink-0" title="Listen to word">
               &#128266;
             </button>
             <div class="text-center flex-1">
@@ -465,6 +465,17 @@
             </div>
             <input id="chk-perm-peek" type="checkbox" onchange="togglePermanentPeek(this.checked)" class="w-5 h-5 accent-amber-500 shrink-0 cursor-pointer" />
           </label>
+          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200">
+            <div class="flex-1 min-w-0">
+              <div class="text-[10px] font-extrabold text-sky-800 uppercase tracking-wider">&#128266; Reading Voice (Real UK audio for words + voice for sentences)</div>
+              <select id="sel-voice" onchange="onVoiceSelect(this.value)" class="mt-0.5 w-full bg-white border border-sky-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 outline-none">
+                <option value="">Auto (Best Natural Female UK)</option>
+              </select>
+            </div>
+            <button type="button" onclick="testSelectedVoice()" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-black text-xs shadow-sm shrink-0">
+              &#128266; Test
+            </button>
+          </div>
         </div>
 
         <!-- Trick Run Threshold Selector (1, 2, 3, 5, or 8 right answers) -->
@@ -893,17 +904,138 @@
         document.getElementById('wheel-card').classList.add('hidden');
         document.getElementById('wheel-leaderboard').classList.add('hidden');
         stopWheelTimer();
+        if (mode === 'spellings') prefetchHumanAudio(words);
         loadQ();
       }
     }
 
-    // Web Speech API (Natural Female en-GB) word readout
+    // Real Human UK Pronunciation Audio (Free Dictionary API .mp3) + Voice Picker
+    const fetchedAudioMap = {}; // { [UPPER]: url | '' }
+    let currentAudioEl = null;
     let preferredVoice = null;
+    let selectedVoiceName = '';
+    try { selectedVoiceName = localStorage.getItem('skate_voice_name') || ''; } catch (e) {}
+
+    async function fetchHumanAudioUrl(word) {
+      const up = word.toUpperCase();
+      if (Object.prototype.hasOwnProperty.call(fetchedAudioMap, up)) return fetchedAudioMap[up];
+      const low = word.toLowerCase().trim();
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(low)}`);
+        if (!res.ok) { fetchedAudioMap[up] = ''; return ''; }
+        const json = await res.json();
+        if (!Array.isArray(json)) { fetchedAudioMap[up] = ''; return ''; }
+        const audios = [];
+        for (const entry of json) {
+          if (Array.isArray(entry.phonetics)) {
+            for (const ph of entry.phonetics) {
+              if (ph && ph.audio && ph.audio.startsWith('http')) {
+                audios.push(ph.audio);
+              }
+            }
+          }
+        }
+        // Strongly prioritise British English (UK) recordings first
+        const ukAudio = audios.find(u => /[-_/]uk\b|-uk\.|\/uk\//i.test(u));
+        const chosen = ukAudio || audios[0] || '';
+        fetchedAudioMap[up] = chosen;
+        return chosen;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function prefetchHumanAudio(wordList) {
+      if (!Array.isArray(wordList)) return;
+      wordList.slice(0, 20).forEach(w => { fetchHumanAudioUrl(w); });
+    }
+
+    function stopAllSpeech() {
+      if (currentAudioEl) {
+        try { currentAudioEl.pause(); currentAudioEl.currentTime = 0; } catch (e) {}
+        currentAudioEl = null;
+      }
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+
+    async function speakSingleWord(word) {
+      if (muted || !word) return;
+      stopAllSpeech();
+      const up = word.toUpperCase();
+      let url = fetchedAudioMap[up];
+      if (url === undefined) {
+        // Quick fetch with short timeout so it feels snappy
+        try {
+          url = await Promise.race([
+            fetchHumanAudioUrl(up),
+            new Promise(resolve => setTimeout(() => resolve(''), 900))
+          ]);
+        } catch (e) { url = ''; }
+      }
+      if (url) {
+        try {
+          const audio = new Audio(url);
+          currentAudioEl = audio;
+          await audio.play();
+          return;
+        } catch (e) {
+          // Fall through cleanly to browser TTS if audio playback fails
+        }
+      }
+      speakText(word.toLowerCase());
+    }
+
+    function populateVoiceList() {
+      const sel = document.getElementById('sel-voice');
+      if (!sel || !('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return;
+
+      const enVoices = voices.filter(v => /^en/i.test(v.lang));
+      // Sort UK Natural/Online voices first, then UK, then other English
+      enVoices.sort((a, b) => {
+        const scoreV = v =>
+          (/en[-_]gb/i.test(v.lang) ? 4 : 0) +
+          (/natural|neural|online|google/i.test(v.name) ? 3 : 0) +
+          (/sonia|libby|serena|kate|female|hazel/i.test(v.name) ? 2 : 0);
+        return scoreV(b) - scoreV(a);
+      });
+
+      const currentVal = selectedVoiceName || sel.value || '';
+      sel.innerHTML = '<option value="">Auto (Best Natural Female UK)</option>' +
+        enVoices.map(v => {
+          const safe = v.name.replace(/[<>&"]/g, '');
+          return `<option value="${safe}">${safe} (${v.lang})</option>`;
+        }).join('');
+      if (currentVal && enVoices.some(v => v.name === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function onVoiceSelect(name) {
+      selectedVoiceName = name || '';
+      try { localStorage.setItem('skate_voice_name', selectedVoiceName); } catch (e) {}
+      pickBestFemaleVoice();
+    }
+
+    function testSelectedVoice() {
+      speakText("Hello! Let's practise our spellings and land some awesome skateboard tricks!");
+    }
 
     function pickBestFemaleVoice() {
       if (!('speechSynthesis' in window)) return null;
       const voices = window.speechSynthesis.getVoices();
       if (!voices || !voices.length) return null;
+
+      if (selectedVoiceName) {
+        const manual = voices.find(v => v.name === selectedVoiceName);
+        if (manual) {
+          preferredVoice = manual;
+          return manual;
+        }
+      }
 
       // Priority list of the most natural female voices across Edge, Chrome, Safari, iOS & Windows
       const preferredPatterns = [
@@ -940,11 +1072,16 @@
 
     if ('speechSynthesis' in window) {
       pickBestFemaleVoice();
-      window.speechSynthesis.onvoiceschanged = pickBestFemaleVoice;
+      populateVoiceList();
+      window.speechSynthesis.onvoiceschanged = () => {
+        pickBestFemaleVoice();
+        populateVoiceList();
+      };
     }
 
     function speakText(text) {
       if (muted || !text) return;
+      stopAllSpeech();
       try {
         if ('speechSynthesis' in window) {
           const speakNow = () => {
@@ -960,12 +1097,7 @@
             u.pitch = 1.0;
             window.speechSynthesis.speak(u);
           };
-          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-            window.speechSynthesis.cancel();
-            setTimeout(speakNow, 40);
-          } else {
-            speakNow();
-          }
+          setTimeout(speakNow, 35);
         }
       } catch (e) {}
     }
@@ -973,7 +1105,7 @@
     function speakWord(force = false) {
       if (!force && !tapOk()) return;
       if (muted || mode !== 'spellings' || !target) return;
-      speakText(target.toLowerCase());
+      speakSingleWord(target);
     }
 
     let permanentPeek = false;
@@ -3037,6 +3169,7 @@
       startWheelTimer();
       prefetchCustomWordContexts(wheelWords);
       prefetchWordPhotos(wheelWords);
+      prefetchHumanAudio(wheelWords);
     }
 
     function restartWheelGame() {
@@ -3336,8 +3469,8 @@
 
       document.getElementById('wheel-card').classList.remove('hidden');
       playSound('unlock');
-      // Auto-read the spelling word using the natural female voice
-      setTimeout(() => speakText(word.toLowerCase()), 250);
+      // Auto-read the spelling word using real human UK dictionary audio (with voice fallback)
+      setTimeout(() => speakSingleWord(word), 250);
     }
 
     function speakChoice(idx) {
