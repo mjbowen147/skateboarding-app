@@ -241,7 +241,7 @@
           Click "Spin It" or drag the wheel!
         </div>
 
-        <div class="relative flex items-center justify-center">
+        <div id="wheel-zoom-wrap" class="relative flex items-center justify-center transition-transform duration-700 ease-out">
           <!-- Left Pointer Arrow (9 o'clock, matching Wordwall style) -->
           <div class="absolute -left-5 sm:-left-7 z-10 flex items-center pointer-events-none drop-shadow-[0_3px_6px_rgba(15,23,42,0.28)]">
             <svg width="46" height="40" viewBox="0 0 46 40" fill="none">
@@ -435,14 +435,20 @@
         <div id="sec-words" class="text-left space-y-2">
           <div class="flex flex-wrap justify-between items-center gap-1">
             <span class="text-xs font-black text-cyan-600 uppercase tracking-wider">Spelling Words (Comma-separated)</span>
-            <div class="flex gap-1.5">
-              <button type="button" onpointerdown="loadPreset('y34')" onmousedown="loadPreset('y34')" onclick="loadPreset('y34')" class="px-2.5 py-1 rounded-lg bg-cyan-50 border border-cyan-300 text-[11px] font-extrabold text-cyan-800 hover:bg-cyan-100">
+            <div class="flex flex-wrap gap-1">
+              <button type="button" onpointerdown="loadPreset('y1')" onmousedown="loadPreset('y1')" onclick="loadPreset('y1')" class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-[11px] font-extrabold text-emerald-800 hover:bg-emerald-100">
+                UK Y1
+              </button>
+              <button type="button" onpointerdown="loadPreset('y2')" onmousedown="loadPreset('y2')" onclick="loadPreset('y2')" class="px-2 py-1 rounded-lg bg-teal-50 border border-teal-300 text-[11px] font-extrabold text-teal-800 hover:bg-teal-100">
+                UK Y2
+              </button>
+              <button type="button" onpointerdown="loadPreset('y34')" onmousedown="loadPreset('y34')" onclick="loadPreset('y34')" class="px-2 py-1 rounded-lg bg-cyan-50 border border-cyan-300 text-[11px] font-extrabold text-cyan-800 hover:bg-cyan-100">
                 UK Y3/4
               </button>
-              <button type="button" onpointerdown="loadPreset('y56')" onmousedown="loadPreset('y56')" onclick="loadPreset('y56')" class="px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-300 text-[11px] font-extrabold text-purple-800 hover:bg-purple-100">
+              <button type="button" onpointerdown="loadPreset('y56')" onmousedown="loadPreset('y56')" onclick="loadPreset('y56')" class="px-2 py-1 rounded-lg bg-purple-50 border border-purple-300 text-[11px] font-extrabold text-purple-800 hover:bg-purple-100">
                 UK Y5/6
               </button>
-              <button type="button" onpointerdown="clearWords()" onmousedown="clearWords()" onclick="clearWords()" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-[11px] font-extrabold text-slate-700 hover:bg-slate-200">
+              <button type="button" onpointerdown="clearWords()" onmousedown="clearWords()" onclick="clearWords()" class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-[11px] font-extrabold text-slate-700 hover:bg-slate-200">
                 Clear
               </button>
             </div>
@@ -499,21 +505,60 @@
   </div>
 
   <script>
-    // UK National Curriculum Statutory Word Lists (Y3/4 & Y5/6)
+    // Complete UK National Curriculum Primary Statutory Word Lists (Y1, Y2, Y3/4 & Y5/6)
+    const PRESET_Y1 = [
+      "THE", "TODAY", "SAID", "SAYS", "ARE", "WERE", "WAS", "HIS", "HAS",
+      "YOU", "YOUR", "THEY", "SHE", "HERE", "THERE", "WHERE", "LOVE",
+      "COME", "SOME", "ONE", "ONCE", "ASK", "FRIEND", "SCHOOL", "PUT",
+      "PUSH", "PULL", "FULL", "HOUSE", "OUR"
+    ];
+    const PRESET_Y2 = [
+      "DOOR", "FLOOR", "POOR", "BECAUSE", "FIND", "KIND", "MIND", "BEHIND",
+      "CHILD", "CHILDREN", "WILD", "CLIMB", "MOST", "ONLY", "BOTH", "OLD",
+      "COLD", "GOLD", "HOLD", "TOLD", "EVERY", "EVERYBODY", "EVEN", "GREAT",
+      "BREAK", "STEAK", "PRETTY", "BEAUTIFUL", "AFTER", "FAST", "LAST", "PAST",
+      "FATHER", "CLASS", "GRASS", "PASS", "PLANT", "PATH", "BATH", "HOUR",
+      "MOVE", "PROVE", "IMPROVE", "SURE", "SUGAR", "EYE", "COULD", "SHOULD",
+      "WOULD", "WHO", "WHOLE", "ANY", "MANY", "CLOTHES", "BUSY", "PEOPLE",
+      "WATER", "AGAIN", "HALF", "MONEY", "PARENTS", "CHRISTMAS"
+    ];
     const PRESET_Y34 = [
-      "ACCIDENT", "BELIEVE", "BICYCLE", "BREATHE", "CALENDAR",
-      "CONTINUE", "DIFFICULT", "EXERCISE", "FAVOURITE", "GRAMMAR",
-      "HISTORY", "IMAGINE", "ISLAND", "KNOWLEDGE", "LIBRARY",
-      "MEDICINE", "NATURAL", "OPPOSITE", "POPULAR", "PROMISE",
-      "REMEMBER", "SENTENCE", "SPECIAL", "STRENGTH", "SURPRISE", "THOUGHT"
+      "ACCIDENT", "ACTUAL", "ACTUALLY", "ADDRESS", "ANSWER", "APPEAR", "ARRIVE",
+      "BELIEVE", "BICYCLE", "BREATHE", "BUILD", "BUSY", "BUSINESS", "CALENDAR",
+      "CAUGHT", "CENTRE", "CENTURY", "CERTAIN", "CIRCLE", "COMPLETE", "CONSIDER",
+      "CONTINUE", "DECIDE", "DESCRIBE", "DIFFERENT", "DIFFICULT", "DISAPPEAR",
+      "EARLY", "EARTH", "EIGHT", "EIGHTH", "ENOUGH", "EXERCISE", "EXPERIENCE",
+      "EXPERIMENT", "EXTREME", "FAMOUS", "FAVOURITE", "FEBRUARY", "FORWARD",
+      "FRUIT", "GRAMMAR", "GROUP", "GUARD", "GUIDE", "HEARD", "HEART", "HEIGHT",
+      "HISTORY", "IMAGINE", "IMPORTANT", "INCREASE", "INTEREST", "ISLAND",
+      "KNOWLEDGE", "LEARN", "LENGTH", "LIBRARY", "MATERIAL", "MEDICINE",
+      "MENTION", "MINUTE", "NATURAL", "NAUGHTY", "NOTICE", "OCCASION", "OFTEN",
+      "OPPOSITE", "ORDINARY", "PARTICULAR", "PECULIAR", "PERHAPS", "POPULAR",
+      "POSITION", "POSSESS", "POSSIBLE", "POTATOES", "PRESSURE", "PROBABLY",
+      "PROMISE", "PURPOSE", "QUARTER", "QUESTION", "RECENT", "REGULAR", "REIGN",
+      "REMEMBER", "SENTENCE", "SEPARATE", "SPECIAL", "STRAIGHT", "STRANGE",
+      "STRENGTH", "SUPPOSE", "SURPRISE", "THEREFORE", "THOUGHT", "VARIOUS",
+      "WEIGHT", "WOMAN", "WOMEN"
     ];
     const PRESET_Y56 = [
-      "ACHIEVE", "ANCIENT", "AVERAGE", "BARGAIN", "CATEGORY",
-      "CEMETERY", "COMMITTEE", "CURIOSITY", "DESPERATE", "DEVELOP",
-      "EQUIPPED", "EXCELLENT", "FAMILIAR", "FORTY", "GOVERNMENT",
-      "HARASS", "IDENTITY", "LANGUAGE", "LIGHTNING", "MUSCLE",
-      "NEIGHBOUR", "PARLIAMENT", "PHYSICAL", "RECOGNISE", "RHYTHM",
-      "SHOULDER", "SOLDIER", "STOMACH", "SYMBOL", "VEGETABLE"
+      "ACCOMMODATE", "ACCOMPANY", "ACCORDING", "ACHIEVE", "AGGRESSIVE", "AMATEUR",
+      "ANCIENT", "APPARENT", "APPRECIATE", "ATTACHED", "AVAILABLE", "AVERAGE",
+      "AWKWARD", "BARGAIN", "BRUISE", "CATEGORY", "CEMETERY", "COMMITTEE",
+      "COMMUNICATE", "COMMUNITY", "COMPETITION", "CONSCIENCE", "CONSCIOUS",
+      "CONTROVERSY", "CONVENIENCE", "CORRESPOND", "CRITICISE", "CURIOSITY",
+      "DEFINITE", "DESPERATE", "DETERMINED", "DEVELOP", "DICTIONARY", "DISASTROUS",
+      "EMBARRASS", "ENVIRONMENT", "EQUIPPED", "ESPECIALLY", "EXAGGERATE",
+      "EXCELLENT", "EXISTENCE", "EXPLANATION", "FAMILIAR", "FOREIGN", "FORTY",
+      "FREQUENTLY", "GOVERNMENT", "GUARANTEE", "HARASS", "HINDRANCE", "IDENTITY",
+      "IMMEDIATE", "INDIVIDUAL", "INTERFERE", "INTERRUPT", "LANGUAGE", "LEISURE",
+      "LIGHTNING", "MARVELLOUS", "MISCHIEVOUS", "MUSCLE", "NECESSARY", "NEIGHBOUR",
+      "NUISANCE", "OCCUPY", "OCCUR", "OPPORTUNITY", "PARLIAMENT", "PERSUADE",
+      "PHYSICAL", "PREJUDICE", "PRIVILEGE", "PROFESSION", "PROGRAMME",
+      "PRONUNCIATION", "QUEUE", "RECOGNISE", "RECOMMEND", "RELEVANT", "RESTAURANT",
+      "RHYME", "RHYTHM", "SACRIFICE", "SECRETARY", "SHOULDER", "SIGNATURE",
+      "SINCERE", "SOLDIER", "STOMACH", "SUFFICIENT", "SUGGEST", "SYMBOL",
+      "SYSTEM", "TEMPERATURE", "THOROUGH", "TWELFTH", "VARIETY", "VEGETABLE",
+      "VEHICLE", "YACHT"
     ];
 
     let words = ["BICYCLE", "CALENDAR", "GRAMMAR", "ISLAND", "PROMISE", "KNOWLEDGE", "STRENGTH", "THOUGHT"];
@@ -736,8 +781,9 @@
     function loadPreset(which) {
       if (!tapOk()) return;
       playSound('tap');
-      const list = which === 'y34' ? PRESET_Y34 : PRESET_Y56;
-      const picked = [...list].sort(() => Math.random() - 0.5).slice(0, 12);
+      const map = { y1: PRESET_Y1, y2: PRESET_Y2, y34: PRESET_Y34, y56: PRESET_Y56 };
+      const list = map[which] || PRESET_Y34;
+      const picked = [...list].sort(() => Math.random() - 0.5).slice(0, 10);
       document.getElementById('inp-words').value = picked.join(', ');
       updateWordCount();
     }
@@ -2385,7 +2431,170 @@
       SOLDIER:    { s: "The toy soldier stood tall beside the castle gate.", icon: "🛡️", bg1: "#2563eb", bg2: "#93c5fd" },
       STOMACH:    { s: "My stomach rumbled loudly just before lunchtime.", icon: "🍎", bg1: "#e11d48", bg2: "#fda4af" },
       SYMBOL:     { s: "A smiling sun is a bright symbol of summer weather.", icon: "☀️", bg1: "#f59e0b", bg2: "#fde047" },
-      VEGETABLE:  { s: "Broccoli is a crunchy green vegetable that helps you grow strong.", icon: "🥦", bg1: "#15803d", bg2: "#4ade80" },
+      VEGETABLE:  { s: "Broccoli is a crunchy green vegetable that helps you grow strong.", icon: "🥦", bg1: "#15803d", bg2: "#4ade80", photo: "Broccoli" },
+      // Remaining UK Year 5/6 Statutory Words (Complete 100-word set)
+      ACCOMMODATE:  { s: "The big campsite can accommodate fifty colourful tents.", icon: "⛺", bg1: "#0d9488", bg2: "#2dd4bf", photo: "Camping" },
+      ACCOMPANY:    { s: "Mum will accompany our class on the museum trip next Tuesday.", icon: "🏛️", bg1: "#2563eb", bg2: "#60a5fa", photo: "Museum" },
+      ACCORDING:    { s: "According to the weather map, it will be warm and sunny tomorrow.", icon: "☀️", bg1: "#f59e0b", bg2: "#fde047", photo: "Weather_forecasting" },
+      AGGRESSIVE:   { s: "The goose hissed in an aggressive way when we walked near its nest.", icon: "🦢", bg1: "#dc2626", bg2: "#f87171", photo: "Canada_goose" },
+      AMATEUR:      { s: "She is a keen amateur photographer who loves taking nature photos.", icon: "📷", bg1: "#0284c7", bg2: "#38bdf8", photo: "Camera" },
+      APPARENT:     { s: "It was apparent from his big grin that he had scored a goal!", icon: "⚽", bg1: "#16a34a", bg2: "#4ade80", photo: "Association_football" },
+      APPRECIATE:   { s: "We really appreciate your kindness in helping tidy the classroom.", icon: "🤝", bg1: "#ec4899", bg2: "#f472b6", photo: "Handshake" },
+      ATTACHED:     { s: "Maya attached a bright paper tail to her homemade kite.", icon: "🪁", bg1: "#0ea5e9", bg2: "#67e8f9", photo: "Kite" },
+      AVAILABLE:    { s: "There are two spare footballs available in the PE cupboard.", icon: "⚽", bg1: "#10b981", bg2: "#34d399", photo: "Football_(ball)" },
+      AWKWARD:      { s: "Carrying the huge wobbling cardboard box through the door was awkward.", icon: "📦", bg1: "#d97706", bg2: "#fbbf24", photo: "Cardboard_box" },
+      BRUISE:       { s: "Leo got a tiny purple bruise on his knee after falling off his scooter.", icon: "🩹", bg1: "#7c3aed", bg2: "#a78bfa", photo: "Kick_scooter" },
+      COMMUNICATE:  { s: "Whales communicate with each other using songs under the ocean.", icon: "🐳", bg1: "#0284c7", bg2: "#38bdf8", photo: "Humpback_whale" },
+      COMMUNITY:    { s: "Everyone in our local community helped plant flowers in the park.", icon: "🌻", bg1: "#16a34a", bg2: "#86efac", photo: "Community_garden" },
+      COMPETITION:  { s: "Our school choir entered the regional singing competition.", icon: "🏆", bg1: "#eab308", bg2: "#fde047", photo: "Trophy" },
+      CONSCIENCE:   { s: "My conscience told me to hand the lost wallet straight to the teacher.", icon: "💛", bg1: "#f59e0b", bg2: "#fcd34d", photo: "Compass" },
+      CONSCIOUS:    { s: "Be conscious of cyclists when crossing the busy park path.", icon: "🚲", bg1: "#0ea5e9", bg2: "#38bdf8", photo: "Bicycle" },
+      CONTROVERSY:  { s: "Changing the playground rules caused a lively debate and controversy.", icon: "💬", bg1: "#8b5cf6", bg2: "#c084fc", photo: "Playground" },
+      CONVENIENCE:  { s: "Having a water fountain right outside the classroom is a great convenience.", icon: "💧", bg1: "#06b6d4", bg2: "#67e8f9", photo: "Drinking_fountain" },
+      CORRESPOND:   { s: "Our class loves to correspond by letter with our pen pals in France.", icon: "✉️", bg1: "#2563eb", bg2: "#60a5fa", photo: "Postcard" },
+      CRITICISE:    { s: "Good teammates encourage each other instead of trying to criticise.", icon: "🤝", bg1: "#0d9488", bg2: "#2dd4bf", photo: "Teamwork" },
+      DEFINITE:     { s: "We have a definite date for our summer sports day: Friday the twelfth.", icon: "📅", bg1: "#ec4899", bg2: "#f472b6", photo: "Calendar" },
+      DETERMINED:   { s: "Mia was determined to learn how to juggle three beanbags.", icon: "🤹", bg1: "#ea580c", bg2: "#fb923c", photo: "Juggling" },
+      DICTIONARY:   { s: "If you are unsure of a word's meaning, look it up in a dictionary.", icon: "📖", bg1: "#4f46e5", bg2: "#818cf8", photo: "Dictionary" },
+      DISASTROUS:   { s: "Forgetting the baking powder had a disastrous effect on the flat cake!", icon: "🎂", bg1: "#dc2626", bg2: "#fb7185", photo: "Cake" },
+      EMBARRASS:    { s: "Do not worry — tripping on your shoelace should never embarrass you.", icon: "👟", bg1: "#f43f5e", bg2: "#fda4af", photo: "Sneakers" },
+      ENVIRONMENT:  { s: "Recycling plastic bottles helps protect our natural environment.", icon: "🌍", bg1: "#16a34a", bg2: "#4ade80", photo: "Recycling" },
+      ESPECIALLY:   { s: "I love all animals, especially playful dolphins and penguins.", icon: "🐬", bg1: "#0284c7", bg2: "#38bdf8", photo: "Bottlenose_dolphin" },
+      EXAGGERATE:   { s: "Please don't exaggerate — the spider was tiny, not the size of a dog!", icon: "🕷️", bg1: "#7c3aed", bg2: "#c084fc", photo: "Spider" },
+      EXISTENCE:    { s: "Fossils prove the existence of giant dinosaurs millions of years ago.", icon: "🦕", bg1: "#15803d", bg2: "#4ade80", photo: "Dinosaur" },
+      EXPLANATION:  { s: "The teacher gave a clear explanation of how to solve the fraction problem.", icon: "📝", bg1: "#2563eb", bg2: "#60a5fa", photo: "Chalkboard" },
+      FOREIGN:      { s: "We learned to say hello in five different foreign languages.", icon: "🌍", bg1: "#0d9488", bg2: "#2dd4bf", photo: "Globe" },
+      FREQUENTLY:   { s: "Red squirrels frequently visit the bird feeder in our garden.", icon: "🐿️", bg1: "#ea580c", bg2: "#fb923c", photo: "Red_squirrel" },
+      GUARANTEE:    { s: "Practising for ten minutes a day will guarantee faster progress.", icon: "⭐", bg1: "#eab308", bg2: "#fde047", photo: "Gold_medal" },
+      HINDRANCE:    { s: "Heavy mud on the pitch was a real hindrance to the runners.", icon: "🏃", bg1: "#b45309", bg2: "#f59e0b", photo: "Running" },
+      IMMEDIATE:    { s: "When the fire alarm rings, we must make an immediate, calm exit.", icon: "🚒", bg1: "#dc2626", bg2: "#f87171", photo: "Fire_engine" },
+      INDIVIDUAL:   { s: "Each individual snowflake has its own delicate six-sided pattern.", icon: "❄️", bg1: "#0ea5e9", bg2: "#bae6fd", photo: "Snowflake" },
+      INTERFERE:    { s: "Loud music can interfere with your concentration while reading.", icon: "🎧", bg1: "#6366f1", bg2: "#a5b4fc", photo: "Headphones" },
+      INTERRUPT:    { s: "It is polite to wait your turn and not interrupt while someone is speaking.", icon: "🙋", bg1: "#0284c7", bg2: "#38bdf8", photo: "Classroom" },
+      LEISURE:      { s: "In my leisure time after school, I enjoy swimming and drawing.", icon: "🏊", bg1: "#0891b2", bg2: "#22d3ee", photo: "Swimming_pool" },
+      MARVELLOUS:   { s: "The Year 6 class put on a marvellous summer theatre show!", icon: "🎭", bg1: "#db2777", bg2: "#f472b6", photo: "Theatre" },
+      MISCHIEVOUS:  { s: "The mischievous monkey stole a shiny red apple from the picnic basket.", icon: "🐒", bg1: "#d97706", bg2: "#fbbf24", photo: "Monkey" },
+      NECESSARY:    { s: "Warm coats and sturdy boots are necessary for a winter hike.", icon: "🥾", bg1: "#0d9488", bg2: "#2dd4bf", photo: "Hiking" },
+      NUISANCE:     { s: "A buzzing mosquito in the tent can be a bit of a nuisance.", icon: "🦟", bg1: "#64748b", bg2: "#94a3b8", photo: "Tent" },
+      OCCUPY:       { s: "Reading a mystery book helped occupy me during the long train ride.", icon: "🚂", bg1: "#2563eb", bg2: "#60a5fa", photo: "Train" },
+      OCCUR:        { s: "Solar eclipses occur when the Moon passes between Earth and the Sun.", icon: "🌑", bg1: "#312e81", bg2: "#6366f1", photo: "Solar_eclipse" },
+      OPPORTUNITY:  { s: "Joining art club is a wonderful opportunity to try pottery.", icon: "🏺", bg1: "#ea580c", bg2: "#fb923c", photo: "Pottery" },
+      PERSUADE:     { s: "We tried to persuade Dad to let us adopt a fluffy rescue kitten.", icon: "🐱", bg1: "#ec4899", bg2: "#f9a8d4", photo: "Kitten" },
+      PREJUDICE:    { s: "Fairness means judging people by their actions without any prejudice.", icon: "⚖️", bg1: "#4f46e5", bg2: "#818cf8", photo: "Scales_of_justice" },
+      PRIVILEGE:    { s: "It was a real privilege to meet the famous children's author.", icon: "📚", bg1: "#7c3aed", bg2: "#a78bfa", photo: "Book" },
+      PROFESSION:   { s: "Being a vet is a caring profession for people who love animals.", icon: "🩺", bg1: "#10b981", bg2: "#34d399", photo: "Veterinarian" },
+      PROGRAMME:    { s: "We watched a brilliant wildlife programme about snow leopards.", icon: "📺", bg1: "#0284c7", bg2: "#38bdf8", photo: "Snow_leopard" },
+      PRONUNCIATION:{ s: "Listening carefully helps you master the pronunciation of new words.", icon: "🗣️", bg1: "#0891b2", bg2: "#22d3ee", photo: "Microphone" },
+      QUEUE:        { s: "Everyone waited patiently in a neat queue for the ice cream van.", icon: "🍦", bg1: "#f43f5e", bg2: "#fb7185", photo: "Ice_cream" },
+      RECOMMEND:    { s: "I strongly recommend this thrilling space adventure novel!", icon: "🚀", bg1: "#4f46e5", bg2: "#818cf8", photo: "Rocket" },
+      RELEVANT:     { s: "Include only relevant facts about rainforests in your geography report.", icon: "🌴", bg1: "#15803d", bg2: "#4ade80", photo: "Rainforest" },
+      RESTAURANT:   { s: "Our family celebrated Grandad's birthday at an Italian restaurant.", icon: "🍕", bg1: "#dc2626", bg2: "#fb923c", photo: "Pizza" },
+      RHYME:        { s: "The words 'skate' and 'great' rhyme at the end of the poem.", icon: "✏️", bg1: "#9333ea", bg2: "#c084fc", photo: "Poetry" },
+      SACRIFICE:    { s: "In chess, sometimes you sacrifice a pawn to win the game.", icon: "♟️", bg1: "#334155", bg2: "#64748b", photo: "Chess" },
+      SECRETARY:    { s: "The friendly school secretary welcomed visitors at the front desk.", icon: "🏫", bg1: "#2563eb", bg2: "#60a5fa", photo: "School" },
+      SIGNATURE:    { s: "Mum wrote her signature at the bottom of the permission slip.", icon: "🖊️", bg1: "#0d9488", bg2: "#2dd4bf", photo: "Fountain_pen" },
+      SINCERE:      { s: "He gave a sincere apology after accidentally knocking over the paint.", icon: "💛", bg1: "#f59e0b", bg2: "#fde047", photo: "Sunflower" },
+      SUFFICIENT:   { s: "Do we have sufficient glue sticks for every table in art class?", icon: "🎨", bg1: "#ec4899", bg2: "#f472b6", photo: "Art" },
+      SUGGEST:      { s: "I suggest we build a wooden ramp for our toy cars to jump.", icon: "🚗", bg1: "#0ea5e9", bg2: "#38bdf8", photo: "Skatepark" },
+      SYSTEM:       { s: "Eight planets orbit the Sun inside our amazing solar system.", icon: "🪐", bg1: "#312e81", bg2: "#6366f1", photo: "Solar_System" },
+      THOROUGH:     { s: "The detective did a thorough search of the garden to find the missing key.", icon: "🔍", bg1: "#7c3aed", bg2: "#a78bfa", photo: "Magnifying_glass" },
+      TWELFTH:      { s: "December is the twelfth and final month of the year.", icon: "📅", bg1: "#dc2626", bg2: "#fb7185", photo: "Winter" },
+      VARIETY:      { s: "The market stall sold a colourful variety of fresh fruit and berries.", icon: "🍓", bg1: "#16a34a", bg2: "#4ade80", photo: "Fruit" },
+      VEHICLE:      { s: "A fire engine is a bright red emergency vehicle with flashing lights.", icon: "🚒", bg1: "#dc2626", bg2: "#fb923c", photo: "Fire_engine" },
+      YACHT:        { s: "A white sailing yacht glided smoothly across the sparkling blue bay.", icon: "⛵", bg1: "#0284c7", bg2: "#38bdf8", photo: "Yacht" },
+      // UK Year 1 Common Exception Words
+      THE:          { s: "The fluffy ginger cat curled up on the warm red rug.", icon: "🐱", bg1: "#f97316", bg2: "#fbbf24", photo: "Cat" },
+      TODAY:        { s: "Today we are going to paint bright rainbows in art class!", icon: "🌈", bg1: "#0ea5e9", bg2: "#38bdf8", photo: "Rainbow" },
+      SAID:         { s: "'Let's play hide and seek!' said Maya with a big smile.", icon: "😊", bg1: "#ec4899", bg2: "#f472b6", photo: "Smile" },
+      SAYS:         { s: "The sign on the bakery door says 'Fresh Warm Bread'.", icon: "🍞", bg1: "#d97706", bg2: "#fbbf24", photo: "Bread" },
+      ARE:          { s: "There are five yellow ducklings swimming in the pond.", icon: "🦆", bg1: "#eab308", bg2: "#fde047", photo: "Duckling" },
+      WERE:         { s: "We were so excited when it started to snow outside!", icon: "❄️", bg1: "#0284c7", bg2: "#bae6fd", photo: "Snow" },
+      WAS:          { s: "The giant birthday cake was covered in colourful sprinkles.", icon: "🎂", bg1: "#e11d48", bg2: "#fb7185", photo: "Birthday_cake" },
+      HIS:          { s: "Sam put on his shiny red wellies to splash in the puddles.", icon: "🥾", bg1: "#dc2626", bg2: "#f87171", photo: "Wellington_boot" },
+      HAS:          { s: "A giraffe has a very long neck to reach high tree leaves.", icon: "🦒", bg1: "#f59e0b", bg2: "#fde047", photo: "Giraffe" },
+      YOU:          { s: "Would you like to build a sandcastle on the beach?", icon: "🏖️", bg1: "#0ea5e9", bg2: "#67e8f9", photo: "Sand_art_and_play" },
+      YOUR:         { s: "Please zip up your cosy coat before going out to play.", icon: "🧥", bg1: "#2563eb", bg2: "#60a5fa", photo: "Coat_(clothing)" },
+      THEY:         { s: "They spotted three bright butterflies fluttering near the flowers.", icon: "🦋", bg1: "#9333ea", bg2: "#e879f9", photo: "Butterfly" },
+      SHE:          { s: "She rode her bright pink scooter all the way to the park.", icon: "🛴", bg1: "#ec4899", bg2: "#f9a8d4", photo: "Kick_scooter" },
+      HERE:         { s: "Come over here and look at this shiny green beetle!", icon: "🐞", bg1: "#16a34a", bg2: "#4ade80", photo: "Ladybird" },
+      THERE:        { s: "Look over there — a hot-air balloon is floating in the clouds!", icon: "🎈", bg1: "#ef4444", bg2: "#fb923c", photo: "Hot_air_balloon" },
+      WHERE:        { s: "Where did the cheeky puppy hide his squeaky yellow ball?", icon: "🐶", bg1: "#f59e0b", bg2: "#fbbf24", photo: "Puppy" },
+      LOVE:         { s: "I love reading exciting dinosaur books before bedtime.", icon: "❤️", bg1: "#e11d48", bg2: "#fb7185", photo: "Heart_symbol" },
+      COME:         { s: "Please come to the picnic blanket for strawberries and juice!", icon: "🍓", bg1: "#ef4444", bg2: "#fda4af", photo: "Strawberry" },
+      SOME:         { s: "We picked some crunchy green apples from the orchard tree.", icon: "🍎", bg1: "#16a34a", bg2: "#86efac", photo: "Apple" },
+      ONE:          { s: "There is only one juicy slice of watermelon left on the plate.", icon: "🍉", bg1: "#10b981", bg2: "#34d399", photo: "Watermelon" },
+      ONCE:         { s: "Once upon a time, a friendly dragon lived in a cosy cave.", icon: "🐉", bg1: "#7c3aed", bg2: "#c084fc", photo: "Dragon" },
+      ASK:          { s: "Always ask a grown-up before crossing the busy road.", icon: "🙋", bg1: "#0284c7", bg2: "#38bdf8", photo: "Pedestrian_crossing" },
+      FRIEND:       { s: "My best friend shared her coloured pencils with me today.", icon: "🤝", bg1: "#ec4899", bg2: "#f472b6", photo: "Colored_pencil" },
+      SCHOOL:       { s: "We learn reading, maths, and art every day at school.", icon: "🏫", bg1: "#2563eb", bg2: "#60a5fa", photo: "School" },
+      PUT:          { s: "Please put your library book safely back on the shelf.", icon: "📚", bg1: "#0d9488", bg2: "#2dd4bf", photo: "Bookshelf" },
+      PUSH:         { s: "Give the playground swing a gentle push so it goes higher!", icon: "🛝", bg1: "#f97316", bg2: "#fbbf24", photo: "Swing_(seat)" },
+      PULL:         { s: "Both teams had to pull hard on the rope in tug-of-war.", icon: "🪢", bg1: "#d97706", bg2: "#f59e0b", photo: "Tug_of_war" },
+      FULL:         { s: "The glass jar is full of colourful, sparkling marbles.", icon: "🔮", bg1: "#6366f1", bg2: "#a5b4fc", photo: "Marble_(toy)" },
+      HOUSE:        { s: "Our cosy house has a bright blue front door and a sunny garden.", icon: "🏡", bg1: "#16a34a", bg2: "#4ade80", photo: "House" },
+      OUR:          { s: "Our class planted tiny sunflower seeds in little paper pots.", icon: "🌻", bg1: "#eab308", bg2: "#fde047", photo: "Helianthus" },
+      // UK Year 2 Common Exception Words
+      DOOR:         { s: "Knock gently on the wooden door before you walk inside.", icon: "🚪", bg1: "#b45309", bg2: "#f59e0b", photo: "Door" },
+      FLOOR:        { s: "We spread the big jigsaw puzzle out across the classroom floor.", icon: "🧩", bg1: "#0284c7", bg2: "#38bdf8", photo: "Jigsaw_puzzle" },
+      POOR:         { s: "The poor little bird had a sore wing, so the vet helped it heal.", icon: "🐦", bg1: "#0891b2", bg2: "#67e8f9", photo: "European_robin" },
+      BECAUSE:      { s: "We put on our sunhats because it was a very bright, sunny day.", icon: "☀️", bg1: "#f59e0b", bg2: "#fde047", photo: "Sun_hat" },
+      FIND:         { s: "Can you find the hidden golden star on the treasure map?", icon: "🗺️", bg1: "#d97706", bg2: "#fbbf24", photo: "Treasure_map" },
+      KIND:         { s: "It is always wonderful to be kind and helpful to your classmates.", icon: "💛", bg1: "#ec4899", bg2: "#f472b6", photo: "Sunflower" },
+      MIND:         { s: "Keep your helmet in mind before you hop on your bicycle!", icon: "🚲", bg1: "#0ea5e9", bg2: "#38bdf8", photo: "Bicycle_helmet" },
+      BEHIND:       { s: "The cheeky squirrel hid behind the thick oak tree trunk.", icon: "🐿️", bg1: "#15803d", bg2: "#4ade80", photo: "Squirrel" },
+      CHILD:        { s: "Every child in the class drew a picture of their favourite animal.", icon: "🎨", bg1: "#8b5cf6", bg2: "#c084fc", photo: "Drawing" },
+      CHILDREN:     { s: "The children laughed happily while playing tag on the grass.", icon: "🏃", bg1: "#10b981", bg2: "#34d399", photo: "Playground" },
+      WILD:         { s: "Lions, zebras, and elephants live in the wild across Africa.", icon: "🦁", bg1: "#ea580c", bg2: "#fb923c", photo: "Lion" },
+      CLIMB:        { s: "Monkey bars are so much fun to climb during breaktime!", icon: "🐒", bg1: "#16a34a", bg2: "#4ade80", photo: "Jungle_gym" },
+      MOST:         { s: "Most penguins live in the icy waters of the Southern Hemisphere.", icon: "🐧", bg1: "#0284c7", bg2: "#7dd3fc", photo: "Penguin" },
+      ONLY:         { s: "There were only two sleeps left until the summer holidays!", icon: "🏖️", bg1: "#0ea5e9", bg2: "#38bdf8", photo: "Beach" },
+      BOTH:         { s: "Both puppies wagged their fluffy tails when they saw the treats.", icon: "🐶", bg1: "#f59e0b", bg2: "#fbbf24", photo: "Puppy" },
+      OLD:          { s: "The old stone castle stood proudly at the top of the green hill.", icon: "🏰", bg1: "#475569", bg2: "#94a3b8", photo: "Castle" },
+      COLD:         { s: "Wrap up in a warm scarf when the winter wind feels cold.", icon: "🥶", bg1: "#0284c7", bg2: "#bae6fd", photo: "Snowman" },
+      GOLD:         { s: "The winning swimmer held up her shiny gold medal.", icon: "🏅", bg1: "#eab308", bg2: "#fde047", photo: "Gold_medal" },
+      HOLD:         { s: "Please hold the railing carefully as you walk down the stairs.", icon: "🤝", bg1: "#0d9488", bg2: "#2dd4bf", photo: "Stairs" },
+      TOLD:         { s: "Grandad told us a hilarious story about a runaway pancake!", icon: "🥞", bg1: "#d97706", bg2: "#fbbf24", photo: "Pancake" },
+      EVERY:        { s: "Every morning, we water the tomatoes growing in the greenhouse.", icon: "🍅", bg1: "#dc2626", bg2: "#f87171", photo: "Tomato" },
+      EVERYBODY:    { s: "Everybody clapped and cheered when the school band finished!", icon: "🎸", bg1: "#9333ea", bg2: "#c084fc", photo: "Guitar" },
+      EVEN:         { s: "Two, four, six, and eight are all even numbers.", icon: "🔢", bg1: "#4f46e5", bg2: "#818cf8", photo: "Dice" },
+      GREAT:        { s: "Building a giant den out of blankets was a great rainy-day idea!", icon: "⛺", bg1: "#10b981", bg2: "#34d399", photo: "Camping" },
+      BREAK:        { s: "Be gentle with the eggs so you do not break their shells.", icon: "🥚", bg1: "#f59e0b", bg2: "#fde047", photo: "Egg_as_food" },
+      STEAK:        { s: "The chef sizzled a juicy steak and vegetables on the grill.", icon: "🥩", bg1: "#dc2626", bg2: "#fb923c", photo: "Steak" },
+      PRETTY:       { s: "The garden was full of pretty pink and yellow tulips in spring.", icon: "🌷", bg1: "#ec4899", bg2: "#f9a8d4", photo: "Tulip" },
+      BEAUTIFUL:    { s: "A beautiful golden sunset lit up the calm ocean waves.", icon: "🌅", bg1: "#f97316", bg2: "#fbbf24", photo: "Sunset" },
+      AFTER:        { s: "After we finish our spelling game, we can play outside.", icon: "🛹", bg1: "#0ea5e9", bg2: "#38bdf8", photo: "Skateboard" },
+      FAST:         { s: "A cheetah is the fastest land animal and can run super fast!", icon: "⚡", bg1: "#eab308", bg2: "#fde047", photo: "Cheetah" },
+      LAST:         { s: "We saved the biggest firework for last so the show ended with a bang!", icon: "🎆", bg1: "#4f46e5", bg2: "#818cf8", photo: "Fireworks" },
+      PAST:         { s: "The bright red steam train zoomed past the green fields.", icon: "🚂", bg1: "#dc2626", bg2: "#f87171", photo: "Steam_locomotive" },
+      FATHER:       { s: "My father taught me how to balance on my new bicycle.", icon: "🚲", bg1: "#2563eb", bg2: "#60a5fa", photo: "Bicycle" },
+      CLASS:        { s: "Our whole class visited the aquarium to see the sharks and rays.", icon: "🦈", bg1: "#0284c7", bg2: "#38bdf8", photo: "Aquarium" },
+      GRASS:        { s: "The morning dew sparkled on the freshly cut green grass.", icon: "🌿", bg1: "#16a34a", bg2: "#4ade80", photo: "Grass" },
+      PASS:         { s: "Please pass the basket of warm rolls around the dinner table.", icon: "🥖", bg1: "#d97706", bg2: "#fbbf24", photo: "Bread" },
+      PLANT:        { s: "We dug a little hole to plant a tiny oak sapling in the park.", icon: "🌱", bg1: "#15803d", bg2: "#4ade80", photo: "Seedling" },
+      PATH:         { s: "Follow the winding pebble path through the woods to the pond.", icon: "🌲", bg1: "#0d9488", bg2: "#2dd4bf", photo: "Forest" },
+      BATH:         { s: "Our muddy puppy needed a warm bubble bath after jumping in puddles!", icon: "🛁", bg1: "#0ea5e9", bg2: "#67e8f9", photo: "Bathtub" },
+      HOUR:         { s: "There are sixty minutes in one full hour on the clock.", icon: "⏰", bg1: "#6366f1", bg2: "#a5b4fc", photo: "Clock" },
+      MOVE:         { s: "Watch how quickly the little hermit crab can move across the sand.", icon: "🦀", bg1: "#ea580c", bg2: "#fb923c", photo: "Hermit_crab" },
+      PROVE:        { s: "Can you prove that 6 + 4 equals 10 using counters?", icon: "🔢", bg1: "#2563eb", bg2: "#60a5fa", photo: "Abacus" },
+      IMPROVE:      { s: "Practising every week will help you improve your handwriting.", icon: "✍️", bg1: "#0d9488", bg2: "#2dd4bf", photo: "Pencil" },
+      SURE:         { s: "Make sure you bring your water bottle to sports day!", icon: "💧", bg1: "#0284c7", bg2: "#38bdf8", photo: "Water_bottle" },
+      SUGAR:        { s: "Gran dusted a spoonful of icing sugar over the warm scones.", icon: "🧁", bg1: "#ec4899", bg2: "#f9a8d4", photo: "Cupcake" },
+      EYE:          { s: "The pirate painted a shiny golden star over his telescope eye.", icon: "🔭", bg1: "#4f46e5", bg2: "#818cf8", photo: "Telescope" },
+      COULD:        { s: "From the top of the hill, we could see the sparkling blue sea.", icon: "🌊", bg1: "#0ea5e9", bg2: "#38bdf8", photo: "Ocean" },
+      SHOULD:       { s: "You should brush your teeth twice a day to keep them healthy.", icon: "🪥", bg1: "#06b6d4", bg2: "#67e8f9", photo: "Toothbrush" },
+      WOULD:        { s: "Which superpower would you pick — flying or turning invisible?", icon: "🦸", bg1: "#dc2626", bg2: "#fb7185", photo: "Balloon" },
+      WHO:          { s: "Who left these giant muddy paw prints by the back door?", icon: "🐾", bg1: "#b45309", bg2: "#f59e0b", photo: "Dog" },
+      WHOLE:        { s: "We shared the whole pepperoni pizza between four hungry friends.", icon: "🍕", bg1: "#ea580c", bg2: "#fbbf24", photo: "Pizza" },
+      ANY:          { s: "Have you got any spare stickers for my space scrapbook?", icon: "🚀", bg1: "#6366f1", bg2: "#a5b4fc", photo: "Rocket" },
+      MANY:         { s: "How many colourful balloons are floating near the ceiling?", icon: "🎈", bg1: "#ec4899", bg2: "#f472b6", photo: "Balloon" },
+      CLOTHES:      { s: "Fold your clean clothes neatly and put them in the drawer.", icon: "👕", bg1: "#2563eb", bg2: "#60a5fa", photo: "T-shirt" },
+      PEOPLE:       { s: "Hundreds of cheerful people watched the colourful street parade.", icon: "🎉", bg1: "#9333ea", bg2: "#e879f9", photo: "Parade" },
+      WATER:        { s: "Drinking plenty of fresh water keeps your brain sharp and ready!", icon: "💧", bg1: "#0284c7", bg2: "#38bdf8", photo: "Water" },
+      AGAIN:        { s: "That rollercoaster ride was so fun — let's go on it again!", icon: "🎢", bg1: "#dc2626", bg2: "#fb923c", photo: "Roller_coaster" },
+      HALF:         { s: "We cut the juicy red apple right down the middle into half.", icon: "🍎", bg1: "#ef4444", bg2: "#fb7185", photo: "Apple" },
+      MONEY:        { s: "Sam saved his pocket money in a piggy bank to buy a skateboard.", icon: "💰", bg1: "#eab308", bg2: "#fde047", photo: "Piggy_bank" },
+      PARENTS:      { s: "Our parents came to watch our brilliant harvest assembly.", icon: "🏫", bg1: "#10b981", bg2: "#34d399", photo: "Family" },
+      CHRISTMAS:    { s: "Twinkling fairy lights sparkled on the tall green Christmas tree.", icon: "🎄", bg1: "#15803d", bg2: "#4ade80", photo: "Christmas_tree" },
       // Common -ly spellings (like Max's Spellings!)
       BEAUTIFULLY:  { s: "The choir sang the song beautifully at the school concert.", icon: "🎵", bg1: "#ec4899", bg2: "#f472b6" },
       FAITHFULLY:   { s: "The loyal dog waited faithfully by the front door for its owner.", icon: "🐕", bg1: "#16a34a", bg2: "#4ade80" },
@@ -2586,8 +2795,90 @@
       `;
     }
 
-    // Live dictionary cache for any custom user spellings not in WORD_CONTEXT_DB
+    // Live dictionary & real-photo cache for Spin the Wheel (Wikimedia Commons / Wikipedia REST API)
     const fetchedContextMap = {};
+    const fetchedPhotoMap = {}; // { [UPPER]: { url, img, loaded } }
+
+    // Curated child-safe Wikipedia photo topics for words whose meaning is best shown by a clear real photo
+    const PHOTO_TOPIC_MAP = {
+      ACCIDENT: "Watercolor_painting", BELIEVE: "Star", BICYCLE: "Bicycle", BREATHE: "Morning_fog",
+      CALENDAR: "Calendar", CONTINUE: "Lego", DIFFICULT: "Jigsaw_puzzle", EXERCISE: "Skateboarding",
+      FAVOURITE: "Ice_cream", GRAMMAR: "Notebook", HISTORY: "Castle", IMAGINE: "Rocket",
+      ISLAND: "Island", KNOWLEDGE: "Book", LIBRARY: "Library", MEDICINE: "Stethoscope",
+      NATURAL: "Forest", OPPOSITE: "Compass", POPULAR: "Association_football", PROMISE: "Puppy",
+      REMEMBER: "Backpack", SENTENCE: "Pencil", SPECIAL: "Birthday_cake", STRENGTH: "Treasure_chest",
+      SURPRISE: "Gift", THOUGHT: "Paper_plane",
+      ACTUAL: "Rocket", ACTUALLY: "Pencil", ADDRESS: "Postcard", ANSWER: "Classroom",
+      APPEAR: "Rainbow", ARRIVE: "School_bus", BUILD: "Toy_block", BUSY: "Supermarket",
+      BUSINESS: "Bakery", CAUGHT: "Association_football", CENTRE: "Target_archery", CENTURY: "Clock",
+      CERTAIN: "Raincoat", CIRCLE: "Circle", COMPLETE: "Jigsaw_puzzle", CONSIDER: "Mitten",
+      DECIDE: "Ice_cream", DESCRIBE: "Dragon", DIFFERENT: "Snowflake", DISAPPEAR: "Top_hat",
+      EARLY: "Sunrise", EARTH: "Earth", EIGHT: "Octopus", EIGHTH: "Calendar",
+      ENOUGH: "Sandwich", EXPERIENCE: "Telescope", EXPERIMENT: "Volcano", EXTREME: "Polar_bear",
+      FAMOUS: "Astronaut", FEBRUARY: "Snowdrop", FORWARD: "Running_track", FRUIT: "Fruit",
+      GROUP: "Cardboard_box", GUARD: "King%27s_Guard", GUIDE: "Dinosaur", HEARD: "European_robin",
+      HEART: "Heart_symbol", HEIGHT: "Helianthus", IMPORTANT: "Bicycle_helmet", INCREASE: "Seedling",
+      INTEREST: "Saturn", LEARN: "Skateboard", LENGTH: "Ruler", MATERIAL: "Raincoat",
+      MENTION: "Book", MINUTE: "Stopwatch", NAUGHTY: "Puppy", NOTICE: "Coccinellidae",
+      NOVEMBER: "Fireworks", OCCASION: "Party", OFTEN: "Forest", ORDINARY: "Wooden_box",
+      PARTICULAR: "Lego", PECULIAR: "Potion", PERHAPS: "Umbrella", POSITION: "Association_football",
+      POSSESS: "Owl", POSSIBLE: "Star", POTATOES: "Potato", PRESSURE: "Bicycle_pump",
+      PROBABLY: "Train", PURPOSE: "Lighthouse", QUARTER: "Pizza", QUESTION: "Chalkboard",
+      RECENT: "Beach", REGULAR: "Square", REIGN: "Crown", SEPARATE: "Bead",
+      STRAIGHT: "Ruler", STRANGE: "Garden_shed", SUPPOSE: "Board_game", THEREFORE: "Snowman",
+      VARIOUS: "Aquarium", WEIGHT: "Weighing_scale", WOMAN: "Library", WOMEN: "Microscope",
+      ACHIEVE: "Trophy", ANCIENT: "Great_Pyramid_of_Giza", AVERAGE: "Thermometer", BARGAIN: "Comic_book",
+      CATEGORY: "Bottlenose_dolphin", CEMETERY: "Garden", COMMITTEE: "School", CURIOSITY: "Magnifying_glass",
+      DESPERATE: "Puppy", DEVELOP: "Drawing", EQUIPPED: "Compass", EXCELLENT: "Gold_star",
+      FAMILIAR: "Cottage", FORTY: "Marble_(toy)", GOVERNMENT: "Palace_of_Westminster", HARASS: "Sunflower",
+      IDENTITY: "Superhero", LANGUAGE: "Globe", LIGHTNING: "Lightning", MUSCLE: "Gymnastics",
+      NEIGHBOUR: "Helianthus", PARLIAMENT: "Palace_of_Westminster", PHYSICAL: "Playground",
+      RECOGNISE: "Smile", RHYTHM: "Drum_kit", SHOULDER: "Parrot", SOLDIER: "Toy_soldier",
+      STOMACH: "Apple", SYMBOL: "Sun",
+      BEAUTIFULLY: "Choir", FAITHFULLY: "Golden_Retriever", THOUGHTFULLY: "Umbrella",
+      WONDERFULLY: "Association_football", CAREFULLY: "Toy_block", PEACEFULLY: "Kitten",
+      CRUELLY: "Castle", GENERALLY: "School", USUALLY: "Toothbrush", FINALLY: "Mountain",
+      BROCHURE: "Brochure", PARACHUTE: "Parachute", MACHINE: "Washing_machine", CHEF: "Chef",
+      CHALET: "Chalet", CHAUFFEUR: "Car", MOUSTACHE: "Moustache", ANTIQUE: "Pocket_watch",
+      LEAGUE: "Trophy", TONGUE: "Chameleon", SCIENCE: "Microscope", SCISSORS: "Scissors",
+      CRESCENT: "Crescent", TREASURE: "Gemstone", ADVENTURE: "Compass", CREATURE: "Chameleon",
+      MAGICIAN: "Top_hat", MUSICIAN: "Guitar", TELEVISION: "Television", TEMPERATURE: "Thermometer"
+    };
+
+    function getPhotoTopic(word) {
+      const up = word.toUpperCase();
+      if (WORD_CONTEXT_DB[up] && WORD_CONTEXT_DB[up].photo) return WORD_CONTEXT_DB[up].photo;
+      if (PHOTO_TOPIC_MAP[up]) return PHOTO_TOPIC_MAP[up];
+      // For custom words, use capitalized word as Wikipedia title
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    }
+
+    async function prefetchWordPhotos(wordList) {
+      await Promise.all(wordList.map(async (w) => {
+        const up = w.toUpperCase();
+        if (fetchedPhotoMap[up]) return;
+        const topic = getPhotoTopic(up);
+        try {
+          const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
+          if (!res.ok) return;
+          const json = await res.json();
+          if (json.type === 'disambiguation') return;
+          const thumbUrl = (json.thumbnail && json.thumbnail.source) || (json.originalimage && json.originalimage.source);
+          if (!thumbUrl) return;
+          // Skip tiny SVG flags/diagrams where possible; prefer real photos (jpg/png/webp)
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            fetchedPhotoMap[up] = { url: thumbUrl, img, loaded: true };
+            // Redraw wheel live so real photos pop into the wheel segments immediately!
+            if (!document.getElementById('wheel-overlay').classList.contains('hidden')) {
+              drawWheel();
+            }
+          };
+          img.src = thumbUrl;
+        } catch (e) {}
+      }));
+    }
 
     async function prefetchCustomWordContexts(wordList) {
       const toFetch = wordList.filter(w => {
@@ -2691,6 +2982,7 @@
     let wheelCurrentWord = '';
     let wheelCurrentChoices = []; // [{text, correct}, {text, correct}]
     let wheelAnswering = false;
+    let wheelHighlightIdx = -1;
     let wheelDragging = false;
     let wheelDragLastAngle = 0;
     let wheelDragVelocity = 0;
@@ -2730,6 +3022,9 @@
       wheelVel = 0;
       wheelSpinning = false;
       wheelAnswering = false;
+      wheelHighlightIdx = -1;
+      const zw = document.getElementById('wheel-zoom-wrap');
+      if (zw) zw.style.transform = 'scale(1) translateX(0%)';
 
       document.getElementById('q-dock').classList.add('hidden');
       document.getElementById('trick-dock').classList.add('hidden');
@@ -2741,6 +3036,7 @@
       drawWheel();
       startWheelTimer();
       prefetchCustomWordContexts(wheelWords);
+      prefetchWordPhotos(wheelWords);
     }
 
     function restartWheelGame() {
@@ -2804,35 +3100,50 @@
         wctx.closePath();
         wctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
         wctx.fill();
-        wctx.lineWidth = 2.5;
-        wctx.strokeStyle = '#ffffff';
+        wctx.lineWidth = (i === wheelHighlightIdx) ? 5 : 2.5;
+        wctx.strokeStyle = (i === wheelHighlightIdx) ? '#facc15' : '#ffffff';
         wctx.stroke();
 
         // Rotate to slice midline
         wctx.translate(cx, cy);
         wctx.rotate(startA + sliceAngle / 2);
 
-        // Wordwall-style circular image/illustration badge near outer rim of slice
-        const badgeR = n > 12 ? 15 : 19;
+        // Wordwall-style circular real photo (or matched icon/letter crest) near outer rim of slice
+        const badgeR = n > 12 ? 16 : 21;
         const badgeX = R - badgeR - 10;
+        const photoEntry = fetchedPhotoMap[word];
         wctx.save();
         wctx.beginPath();
         wctx.arc(badgeX, 0, badgeR, 0, Math.PI * 2);
-        wctx.fillStyle = 'rgba(255,255,255,0.94)';
+        wctx.fillStyle = 'rgba(255,255,255,0.95)';
         wctx.fill();
-        wctx.lineWidth = 2;
-        wctx.strokeStyle = 'rgba(15,23,42,0.18)';
-        wctx.stroke();
-        wctx.textAlign = 'center';
-        wctx.textBaseline = 'middle';
-        if (info.isLetterBadge) {
-          wctx.fillStyle = info.bg1;
-          wctx.font = `900 ${Math.round(badgeR * 1.2)}px Fredoka, Lexend, sans-serif`;
-          wctx.fillText(info.icon, badgeX, 1);
+        if (photoEntry && photoEntry.loaded && photoEntry.img) {
+          wctx.save();
+          wctx.clip();
+          const iw = photoEntry.img.naturalWidth || 100;
+          const ih = photoEntry.img.naturalHeight || 100;
+          const scale = Math.max((badgeR * 2) / iw, (badgeR * 2) / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          wctx.drawImage(photoEntry.img, badgeX - dw / 2, -dh / 2, dw, dh);
+          wctx.restore();
         } else {
-          wctx.font = `${Math.round(badgeR * 1.15)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
-          wctx.fillText(info.icon, badgeX, 1);
+          wctx.textAlign = 'center';
+          wctx.textBaseline = 'middle';
+          if (info.isLetterBadge) {
+            wctx.fillStyle = info.bg1;
+            wctx.font = `900 ${Math.round(badgeR * 1.15)}px Fredoka, Lexend, sans-serif`;
+            wctx.fillText(info.icon, badgeX, 1);
+          } else {
+            wctx.font = `${Math.round(badgeR * 1.15)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+            wctx.fillText(info.icon, badgeX, 1);
+          }
         }
+        wctx.beginPath();
+        wctx.arc(badgeX, 0, badgeR, 0, Math.PI * 2);
+        wctx.lineWidth = 2.5;
+        wctx.strokeStyle = '#ffffff';
+        wctx.stroke();
         wctx.restore();
 
         // Radial spelling word label neatly positioned inside the badge
@@ -2902,12 +3213,24 @@
         } else {
           wheelSpinning = false;
           wheelVel = 0;
-          document.getElementById('btn-spin-wheel').disabled = false;
-          document.getElementById('btn-spin-wheel').classList.remove('opacity-50');
-          document.getElementById('wheel-prompt').textContent = 'Pick the matching sentence!';
           const landedIdx = getPointerSliceIndex();
           if (landedIdx >= 0 && wheelWords[landedIdx]) {
-            openWheelWordCard(wheelWords[landedIdx]);
+            const landedWord = wheelWords[landedIdx];
+            wheelHighlightIdx = landedIdx;
+            drawWheel();
+            playSound('unlock');
+            document.getElementById('wheel-prompt').textContent = `Landed on: ${landedWord}!`;
+            // Wordwall-style zoom-in toward the 9 o'clock pointer & landed keyword
+            const zw = document.getElementById('wheel-zoom-wrap');
+            if (zw) zw.style.transform = 'scale(1.36) translateX(13%)';
+            setTimeout(() => {
+              document.getElementById('btn-spin-wheel').disabled = false;
+              document.getElementById('btn-spin-wheel').classList.remove('opacity-50');
+              openWheelWordCard(landedWord);
+            }, 780);
+          } else {
+            document.getElementById('btn-spin-wheel').disabled = false;
+            document.getElementById('btn-spin-wheel').classList.remove('opacity-50');
           }
         }
       };
@@ -2965,7 +3288,19 @@
 
       document.getElementById('wc-word').textContent = word;
       document.getElementById('wc-pts-badge').textContent = isRetry ? '+50 pts' : '+100 pts';
-      document.getElementById('wc-image').innerHTML = buildChildSvgIllustration(data.icon, data.bg1, data.bg2, word, data.isLetterBadge);
+      const photoEntry = fetchedPhotoMap[word];
+      const imgBox = document.getElementById('wc-image');
+      if (photoEntry && photoEntry.url) {
+        const safeW = word.replace(/[<>&"]/g, '');
+        imgBox.innerHTML = `
+          <div class="relative w-full h-full rounded-2xl overflow-hidden bg-slate-800">
+            <img src="${photoEntry.url}" alt="${safeW}" class="w-full h-full object-cover" />
+            <div class="absolute inset-x-2 bottom-2 py-0.5 px-2 rounded-xl bg-slate-950/75 text-center text-[11px] font-black tracking-widest text-white uppercase">${safeW}</div>
+          </div>
+        `;
+      } else {
+        imgBox.innerHTML = buildChildSvgIllustration(data.icon, data.bg1, data.bg2, word, data.isLetterBadge);
+      }
 
       // Randomize A/B order
       const correctFirst = Math.random() < 0.5;
@@ -3054,6 +3389,9 @@
         setTimeout(() => {
           document.getElementById('wheel-card').classList.add('hidden');
           wheelAnswering = false;
+          wheelHighlightIdx = -1;
+          const zw = document.getElementById('wheel-zoom-wrap');
+          if (zw) zw.style.transform = 'scale(1) translateX(0%)';
           document.getElementById('wheel-prompt').textContent = 'Spin again to keep going!';
           drawWheel();
         }, 1500);
@@ -3061,6 +3399,9 @@
     }
 
     function returnToWheelOrLeaderboard() {
+      wheelHighlightIdx = -1;
+      const zw = document.getElementById('wheel-zoom-wrap');
+      if (zw) zw.style.transform = 'scale(1) translateX(0%)';
       document.getElementById('wheel-overlay').classList.remove('hidden');
       updateWheelHUD();
       if (wheelWords.length === 0) {
